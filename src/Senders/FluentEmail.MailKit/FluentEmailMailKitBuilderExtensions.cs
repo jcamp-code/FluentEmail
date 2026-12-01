@@ -1,4 +1,5 @@
-﻿using FluentEmail.Core.Interfaces;
+﻿using System.Linq;
+using FluentEmail.Core.Interfaces;
 using FluentEmail.MailKitSmtp;
 using MailKit;
 using MailKit.Security;
@@ -21,24 +22,30 @@ namespace Microsoft.Extensions.DependencyInjection
         }
         public static FluentEmailServicesBuilder AddMailKitSender(this FluentEmailServicesBuilder builder, string configPath = "SmtpClientOptions")
         {
-            builder.Services.AddOptions<SmtpClientOptions>().BindConfiguration(configPath);
-            builder.Services.TryAddScoped<SmtpClientOptions>(resolver =>
-            {
-                var smtpOptions = resolver.GetRequiredService<IOptions<SmtpClientOptions>>();
-                if (smtpOptions.Value is null)
+            var services = builder.Services;
+
+            services.AddOptions<SmtpClientOptions>()
+                .BindConfiguration(configPath)
+                .PostConfigure(smtpOptions =>
                 {
-                    throw new System.Exception("SmtpClientOptions is null");
-                }
-                if (smtpOptions.Value.User is not null && smtpOptions.Value.Password is not null)
-                {
-                    smtpOptions.Value.RequiresAuthentication = true;
-                    smtpOptions.Value.UseSsl = true;
-                    if (smtpOptions.Value.SocketOptions is null)
-                        smtpOptions.Value.SocketOptions = SecureSocketOptions.StartTls;
-                }
-                return smtpOptions.Value;
-            });
-            builder.Services.TryAddScoped<ISender, MailKitSender>();
+                    if (smtpOptions.User is not null && smtpOptions.Password is not null)
+                    {
+                        smtpOptions.RequiresAuthentication = true;
+                        smtpOptions.UseSsl = true;
+                        if (smtpOptions.SocketOptions is null)
+                            smtpOptions.SocketOptions = SecureSocketOptions.StartTls;
+                    }
+                });
+
+            var monitorOptions = ServiceDescriptor.Scoped<SmtpClientOptions>(resolver =>
+                resolver.GetRequiredService<IOptionsMonitor<SmtpClientOptions>>().CurrentValue);
+            services.TryAdd(monitorOptions);
+
+            // An app that registers its own SmtpClientOptions, before or after this call, keeps getting them.
+            services.TryAddScoped<ISender>(resolver =>
+                services.Last(d => d.ServiceType == typeof(SmtpClientOptions)) == monitorOptions
+                    ? new MailKitSender(resolver.GetRequiredService<IOptionsMonitor<SmtpClientOptions>>(), resolver.GetService<IProtocolLogger>())
+                    : new MailKitSender(resolver.GetRequiredService<SmtpClientOptions>(), resolver.GetService<IProtocolLogger>()));
             return builder;
         }
 
