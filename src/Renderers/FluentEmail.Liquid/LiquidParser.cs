@@ -16,7 +16,7 @@ public class LiquidParser : FluidParser
         RegisterIdentifierTag("rendersection", OnRegisterSectionTag);
     }
 
-    private async ValueTask<Completion> OnRegisterLayoutTag(Expression expression, IFluidOutput output, TextEncoder encoder, TemplateContext context)
+    private static async ValueTask<Completion> OnRegisterLayoutTag(Expression expression, IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
         const string viewExtension = ".liquid";
 
@@ -32,7 +32,7 @@ public class LiquidParser : FluidParser
         return Completion.Normal;
     }
 
-    private ValueTask<Completion> OnRegisterRenderBodyTag(IFluidOutput output, TextEncoder encoder, TemplateContext context)
+    private static ValueTask<Completion> OnRegisterRenderBodyTag(IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
         static void ThrowParseException()
         {
@@ -51,7 +51,7 @@ public class LiquidParser : FluidParser
         return new ValueTask<Completion>(Completion.Normal);
     }
 
-    private ValueTask<Completion> OnRegisterSectionBlock(string sectionName, IReadOnlyList<Statement> statements, IFluidOutput output, TextEncoder encoder, TemplateContext context)
+    private static ValueTask<Completion> OnRegisterSectionBlock(string sectionName, IReadOnlyList<Statement> statements, IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
         if (context.AmbientValues.TryGetValue("Sections", out var sections))
         {
@@ -63,7 +63,7 @@ public class LiquidParser : FluidParser
         return new ValueTask<Completion>(Completion.Normal);
     }
 
-    private async ValueTask<Completion> OnRegisterSectionTag(string sectionName, IFluidOutput output, TextEncoder encoder, TemplateContext context)
+    private static async ValueTask<Completion> OnRegisterSectionTag(string sectionName, IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
         if (context.AmbientValues.TryGetValue("Sections", out var sections))
         {
