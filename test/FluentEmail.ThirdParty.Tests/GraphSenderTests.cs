@@ -103,4 +103,46 @@ public class GraphSenderTests
         var response = await email.SendAsync();
         (response.Successful).Should().BeTrue();
     }
+
+    [Fact]
+    public void CreateMessageMapsReplyTo()
+    {
+        var email = Email
+            .From("from@example.com")
+            .To("to@example.com")
+            .ReplyTo("reply@example.com", "Reply Name")
+            .Subject("Test Email")
+            .Body("Test email from Graph sender unit test");
+
+        var message = GraphSender.CreateMessage(email);
+
+        var replyTo = message.ReplyTo.Should().ContainSingle().Subject;
+        replyTo.EmailAddress.Address.Should().Be("reply@example.com");
+        replyTo.EmailAddress.Name.Should().Be("Reply Name");
+    }
+
+    [Fact]
+    public void CreateMessageMapsInlineAttachment()
+    {
+        var email = Email
+            .From("from@example.com")
+            .To("to@example.com")
+            .Subject("Test Email with Inline Attachment")
+            .Body("<img src=\"cid:logo\">", true)
+            .Attach(new Attachment
+            {
+                Data = new MemoryStream(new byte[] { 1, 2, 3 }),
+                Filename = "logo.png",
+                ContentType = "image/png",
+                ContentId = "logo",
+                IsInline = true
+            });
+
+        var message = GraphSender.CreateMessage(email);
+
+        var attachment = message.Attachments.Should().ContainSingle()
+            .Which.Should().BeOfType<Microsoft.Graph.FileAttachment>().Subject;
+        attachment.IsInline.Should().BeTrue();
+        attachment.ContentId.Should().Be("logo");
+    }
 }
