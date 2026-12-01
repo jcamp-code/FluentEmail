@@ -42,8 +42,12 @@ namespace FluentEmail.MailKitSmtp
         /// Creates a sender that reads the current SmtpClientOptions on every send, so configuration reloads take effect without a new sender.
         /// </summary>
         /// <param name="smtpClientOptions">The monitor providing the SmtpClientOptions to use to create the MailKit client</param>
-        /// <param name="protocolLogger">Optional MailKit protocol logger</param>
-        public MailKitSender(IOptionsMonitor<SmtpClientOptions> smtpClientOptions, IProtocolLogger protocolLogger = null)
+        public MailKitSender(IOptionsMonitor<SmtpClientOptions> smtpClientOptions)
+        {
+            _smtpClientOptionsMonitor = smtpClientOptions;
+        }
+
+        public MailKitSender(IOptionsMonitor<SmtpClientOptions> smtpClientOptions, IProtocolLogger protocolLogger)
         {
             _smtpClientOptionsMonitor = smtpClientOptions;
             _protocolLogger = protocolLogger;

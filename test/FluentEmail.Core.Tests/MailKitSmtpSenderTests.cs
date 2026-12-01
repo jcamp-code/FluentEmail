@@ -302,10 +302,14 @@ public class MailKitSmtpSenderTests
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);
         if (registerBeforeMailKit)
+        {
             services.AddScoped(_ => new SmtpClientOptions { UsePickupDirectory = true, MailPickupDirectory = registered });
+        }
         services.AddFluentEmail(FromEmail).AddMailKitSender();
         if (!registerBeforeMailKit)
+        {
             services.AddScoped(_ => new SmtpClientOptions { UsePickupDirectory = true, MailPickupDirectory = registered });
+        }
         await using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
 
