@@ -44,6 +44,58 @@ public class MailtrapJsonTests
     }
 
     [Fact]
+    public void Recipients_ToOnly()
+    {
+        var email = new Email("from@test.test").To("to@test.test");
+
+        var json = RecipientsJson(email);
+
+        JsonAssert.SameJson(json, """{"to":[{"email":"to@test.test"}]}""");
+    }
+
+    [Fact]
+    public void Recipients_ToAndCc()
+    {
+        var email = new Email("from@test.test").To("to@test.test").CC("cc@test.test");
+
+        var json = RecipientsJson(email);
+
+        JsonAssert.SameJson(json, """{"to":[{"email":"to@test.test"}],"cc":[{"email":"cc@test.test"}]}""");
+    }
+
+    [Fact]
+    public void Recipients_ToAndBccWithoutCc()
+    {
+        var email = new Email("from@test.test").To("to@test.test").BCC("bcc@test.test");
+
+        var json = RecipientsJson(email);
+
+        JsonAssert.SameJson(json, """{"to":[{"email":"to@test.test"}],"bcc":[{"email":"bcc@test.test"}]}""");
+    }
+
+    [Fact]
+    public void Recipients_ToCcAndBcc()
+    {
+        var email = new Email("from@test.test").To("to@test.test").CC("cc@test.test").BCC("bcc@test.test");
+
+        var json = RecipientsJson(email);
+
+        JsonAssert.SameJson(json,
+            """{"to":[{"email":"to@test.test"}],"cc":[{"email":"cc@test.test"}],"bcc":[{"email":"bcc@test.test"}]}""");
+    }
+
+    // The to, cc and bcc properties of the serialized request, if present
+    private static string RecipientsJson(IFluentEmail email)
+    {
+        var parameters = MailtrapSender.BuildMailtrapParameters(email, "template-id", new { var1 = "Test" });
+        using var document = JsonDocument.Parse(JsonSerializer.Serialize(parameters, MailtrapJsonContext.Relaxed.DictionaryStringObject));
+        var recipients = document.RootElement.EnumerateObject()
+            .Where(p => p.Name is "to" or "cc" or "bcc")
+            .ToDictionary(p => p.Name, p => p.Value.Clone());
+        return JsonSerializer.Serialize(recipients);
+    }
+
+    [Fact]
     public void TemplateData_TypedAsObject_Throws()
     {
         object templateData = new { var1 = "Test" };
@@ -87,10 +139,10 @@ public class MailtrapJsonTests
         var cc = email.Data.CcAddresses.Select(x => new Dictionary<string, string> { { "email", x.EmailAddress } }).ToList();
         if (cc.Any())
         {
-            parameters["cc"] = to;
+            parameters["cc"] = cc;
         }
         var bcc = email.Data.BccAddresses.Select(x => new Dictionary<string, string> { { "email", x.EmailAddress } }).ToList();
-        if (cc.Any())
+        if (bcc.Any())
         {
             parameters["bcc"] = bcc;
         }
