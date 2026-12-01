@@ -270,12 +270,15 @@ namespace FluentEmail.MailKitSmtp
                 if (x.IsInline)
                 {
                     var attachment = builder.LinkedResources.Add(x.Filename, x.Data, contentType);
-                    attachment.ContentId = x.ContentId ?? x.Filename;
+                    attachment.ContentId = string.IsNullOrWhiteSpace(x.ContentId) ? $"<{x.Filename}>" : x.ContentId;
                 }
                 else
                 {
                     var attachment = builder.Attachments.Add(x.Filename, x.Data, contentType);
-                    attachment.ContentId = x.ContentId;
+                    if (!string.IsNullOrWhiteSpace(x.ContentId))
+                    {
+                        attachment.ContentId = x.ContentId;
+                    }
                 }
             });
 
