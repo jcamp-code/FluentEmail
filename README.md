@@ -39,6 +39,38 @@ Original blog post here for a detailed guide [A complete guide to send email in 
 - [FluentEmail.MailPace](src/Senders/FluentEmail.MailPace) - Send emails via the [MailPace](https://www.mailpace.com/) REST API.
 - [FluentEmail.MailerSend](https://github.com/marcoatribeiro/FluentEmail.MailerSend.jcamp) - Send email via [MailerSend](https://www.mailersend.com/)'s API.
 
+## Native AOT and trimming
+
+On .NET 10, the packages marked ready below are Native AOT and trimming compatible: each was published as native AOT by
+[samples/FluentEmail.AotSample](samples/FluentEmail.AotSample), which calls its main code path, with no trimming or AOT
+warnings from it or its third-party dependencies. Warnings from Microsoft's own framework packages, which Microsoft
+supports for trimming and AOT, are named in the table but don't count against a package whose own code is clean and
+whose sample works.
+
+| Package | AOT ready | Notes |
+|---|---|---|
+| FluentEmail.Core | Yes | |
+| FluentEmail.Smtp | Yes | |
+| FluentEmail.MailKit | Yes | |
+| FluentEmail.Graph | Yes | |
+| FluentEmail.Azure.Email | Yes | |
+| FluentEmail.Mailgun | Yes | Pass template data with a `JsonTypeInfo<T>`; the `object` overload serializes by reflection |
+| FluentEmail.MailPace | Yes | |
+| FluentEmail.Mailtrap | Yes | |
+| FluentEmail.RazorComponents | Yes | Microsoft.AspNetCore.Components itself reports IL2104 (four IL2072, in `ComponentProperties.SetProperties`, `ComponentFactory.PerformPropertyInjection` and `CascadingParameterState.FindCascadingParameters`), as in every HtmlRenderer and Blazor app; [its native AOT sample](samples/FluentEmail.RazorComponents.AotSample) renders correctly |
+| FluentEmail.SendGrid | No | The SendGrid SDK serializes with Newtonsoft.Json (IL2026, IL2070, IL2075, IL2080, IL3050) |
+| FluentEmail.Postmark | No | The Postmark SDK serializes with reflection-based System.Text.Json (IL2026, IL3050), and fails at runtime in an AOT app |
+| FluentEmail.Liquid | No | Fluid reads models by reflection, `dynamic` and `DynamicMethod` (IL2026, IL2075, IL2080, IL3050) |
+| FluentEmail.Bootstrap | No | NUglify, used by UnDotNet.BootstrapEmail, reads members by reflection (IL2070, IL2075) |
+| FluentEmail.Razor | No | RazorLight compiles templates at runtime; use FluentEmail.RazorComponents instead |
+
+`ReplaceRenderer`, the default renderer, reads the public properties of the model's compile-time type, so a trimmed app
+keeps exactly what it reads. A model typed as a base class or interface contributes only that type's properties. A model
+typed as `object` falls back to its runtime type, except under native AOT, where it throws an `ArgumentException`; an app
+trimmed without native AOT takes the fallback too, and any properties the trimmer removed leave their placeholders
+unfilled. Mailtrap's `SendWithTemplateAsync` reads template variables the same way, but throws for data typed as `object`
+everywhere. In AOT and trimmed apps, pass models as their own type, for example an anonymous type or a class.
+
 ## Basic Usage
 
 ```csharp

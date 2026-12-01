@@ -1,16 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentEmail.Core;
 using FluentEmail.Core.Interfaces;
 using FluentEmail.Core.Models;
 using FluentEmail.Mailgun.HttpHelpers;
-using Newtonsoft.Json;
 
 namespace FluentEmail.Mailgun
 {
@@ -70,7 +72,7 @@ namespace FluentEmail.Mailgun
         {
             token?.ThrowIfCancellationRequested();
             
-            var response = await _httpClient.PostMultipart<MailgunResponse>("messages", parameters, files)
+            var response = await _httpClient.PostMultipart("messages", parameters, files, MailgunJsonContext.Compatible.MailgunResponse)
                 .ConfigureAwait(false);
 
             var result = new SendResponse {MessageId = response.Data?.Id};
@@ -147,14 +149,38 @@ namespace FluentEmail.Mailgun
             return parameters;
         }
 
-        public async Task<SendResponse> SendWithTemplateAsync(IFluentEmail email, string templateName, object templateData,
+        [RequiresUnreferencedCode(TemplateDataByReflection)]
+        [RequiresDynamicCode(TemplateDataByReflection)]
+        public Task<SendResponse> SendWithTemplateAsync(IFluentEmail email, string templateName, object templateData,
             CancellationToken? token = null)
+        {
+            return SendTemplateAsync(email, templateName, SerializeTemplateData(templateData), token);
+        }
+
+        public Task<SendResponse> SendWithTemplateAsync<T>(IFluentEmail email, string templateName, T templateData,
+            JsonTypeInfo<T> templateDataTypeInfo, CancellationToken? token = null)
+        {
+            return SendTemplateAsync(email, templateName, JsonSerializer.Serialize(templateData, templateDataTypeInfo), token);
+        }
+
+        internal const string TemplateDataByReflection =
+            "Template data is serialized by reflection. Use the overload that takes a JsonTypeInfo<T> from a JsonSerializerContext instead.";
+
+        [RequiresUnreferencedCode(TemplateDataByReflection)]
+        [RequiresDynamicCode(TemplateDataByReflection)]
+        internal static string SerializeTemplateData(object templateData)
+        {
+            return JsonSerializer.Serialize(templateData, MailgunJsonContext.GetReflectionOptions());
+        }
+
+        private async Task<SendResponse> SendTemplateAsync(IFluentEmail email, string templateName, string templateVariables,
+            CancellationToken? token)
         {
             var parameters = BuildMailgunParameters(email);
             var files = BuildMailgunFiles(email);
 
             parameters.Add(new KeyValuePair<string, string>("template", templateName));
-            parameters.Add(new KeyValuePair<string, string>("h:X-Mailgun-Variables", JsonConvert.SerializeObject(templateData)));
+            parameters.Add(new KeyValuePair<string, string>("h:X-Mailgun-Variables", templateVariables));
 
             return await SendAsync(parameters, files, token);
         }

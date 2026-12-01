@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentEmail.Core;
@@ -14,8 +15,8 @@ public interface IMailtrapSender : ISender
     /// </summary>
     /// <param name="email">Fluent email.</param>
     /// <param name="templateName">Mailgun template name.</param>
-    /// <param name="templateData">Mailgun template data.</param>
+    /// <param name="templateData">Mailgun template data. Its public properties become the template variables.</param>
     /// <param name="token">Optional cancellation token.</param>
     /// <returns>A SendResponse object.</returns>
-    Task<SendResponse> SendWithTemplateAsync(IFluentEmail email, string templateName, object templateData, CancellationToken? token = null);
+    Task<SendResponse> SendWithTemplateAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(IFluentEmail email, string templateName, T templateData, CancellationToken? token = null);
 }

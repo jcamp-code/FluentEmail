@@ -34,6 +34,9 @@
 
     <LangVersion>latest</LangVersion>
 
+    <!-- Polyfills the trimming attributes (DynamicallyAccessedMembers, RequiresUnreferencedCode...) on netstandard2.0 -->
+    <PolySharpIncludeRuntimeSupportedAttributes>true</PolySharpIncludeRuntimeSupportedAttributes>
+
   </PropertyGroup>
 
   <ItemGroup>

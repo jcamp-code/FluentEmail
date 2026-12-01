@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -64,15 +65,15 @@ namespace FluentEmail.Mailtrap
             return smtpSender.SendAsync(email, token);
         }
 
-        public async Task<SendResponse> SendWithTemplateAsync(IFluentEmail email, string templateName, object templateData, CancellationToken? token = null)
+        public async Task<SendResponse> SendWithTemplateAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(IFluentEmail email, string templateName, T templateData, CancellationToken? token = null)
         {
             token?.ThrowIfCancellationRequested();
             using (var httpClient = new HttpClient { BaseAddress = new Uri(_apiHost) })
             {
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                var jsonContent = HttpClientHelpers.GetJsonBody(BuildMailtrapParameters(email, templateName, templateData));
-                var response = await httpClient.Post<MailtrapResponse>(_apiHost, jsonContent);
+                var jsonContent = HttpClientHelpers.GetJsonBody(BuildMailtrapParameters(email, templateName, templateData), MailtrapJsonContext.Relaxed.DictionaryStringObject);
+                var response = await httpClient.Post(_apiHost, jsonContent, MailtrapJsonContext.Relaxed.MailtrapResponse);
                 var result = new SendResponse { MessageId = response.Data?.Id };
                 if (!response.Success)
                 {
@@ -84,7 +85,7 @@ namespace FluentEmail.Mailtrap
           
         }
 
-        private static Dictionary<string, object> BuildMailtrapParameters(IFluentEmail email, string templateName, object templateData)
+        internal static Dictionary<string, object> BuildMailtrapParameters<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(IFluentEmail email, string templateName, T templateData)
         {
             var parameters = new Dictionary<string, object>();
             parameters["from"] = new Dictionary<string, string>{
@@ -116,13 +117,25 @@ namespace FluentEmail.Mailtrap
                 parameters["bcc"] = bcc;
             }
             parameters["template_uuid"] = templateName;
-            var templateVariables = templateData.GetType().GetProperties()
-            .ToDictionary(
-                prop => prop.Name,
-                prop => prop.GetValue(templateData).ToString()
-            );
-            parameters["template_variables"] = templateVariables;
+            parameters["template_variables"] = GetTemplateVariables(templateData);
             return parameters;
+        }
+
+        // Reads the properties of T rather than templateData.GetType(), so a trimmed app keeps exactly what is read
+        private static Dictionary<string, string> GetTemplateVariables<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(T templateData)
+        {
+            if (typeof(T) == typeof(object))
+            {
+                throw new ArgumentException(
+                    "Template variables are read from the properties of the template data's compile-time type, and it was passed as object. Pass it as its own type, for example an anonymous type or a class.",
+                    nameof(templateData));
+            }
+
+            return typeof(T).GetProperties()
+                .ToDictionary(
+                    prop => prop.Name,
+                    prop => prop.GetValue(templateData)?.ToString()
+                );
         }
     }
 }

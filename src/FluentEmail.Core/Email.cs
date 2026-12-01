@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -307,7 +308,7 @@ namespace FluentEmail.Core
         /// <param name="assembly">The assembly your resource is in. Defaults to calling assembly.</param>
         /// <param name="isHtml">True if Body is HTML (default), false for plain text</param>
         /// <returns></returns>
-        public IFluentEmail UsingTemplateFromEmbedded<T>(string path, T model, Assembly assembly, bool isHtml = true)
+        public IFluentEmail UsingTemplateFromEmbedded<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string path, T model, Assembly assembly, bool isHtml = true)
         {
             var template = EmbeddedResourceHelper.GetResourceAsString(assembly, path);
             var result = Renderer.Parse(template, model, isHtml);
@@ -325,7 +326,7 @@ namespace FluentEmail.Core
         /// <param name="model">Model for the template</param>
         /// <param name="assembly">The assembly your resource is in. Defaults to calling assembly.</param>
         /// <returns></returns>
-        public IFluentEmail PlaintextAlternativeUsingTemplateFromEmbedded<T>(string path, T model, Assembly assembly)
+        public IFluentEmail PlaintextAlternativeUsingTemplateFromEmbedded<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string path, T model, Assembly assembly)
         {
             var template = EmbeddedResourceHelper.GetResourceAsString(assembly, path);
             var result = Renderer.Parse(template, model, false);
@@ -342,7 +343,7 @@ namespace FluentEmail.Core
         /// <param name="model">Model for the template</param>
         /// <param name="isHtml">True if Body is HTML (default), false for plain text</param>
         /// <returns>Instance of the Email class</returns>
-        public IFluentEmail UsingTemplateFromFile<T>(string filename, T model, bool isHtml = true)
+        public IFluentEmail UsingTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string filename, T model, bool isHtml = true)
         {
             var template = "";
 
@@ -364,7 +365,7 @@ namespace FluentEmail.Core
         /// <param name="filename">The path to the file to load</param>
         /// <param name="model">Model for the template</param>
         /// <returns>Instance of the Email class</returns>
-        public IFluentEmail PlaintextAlternativeUsingTemplateFromFile<T>(string filename, T model)
+        public IFluentEmail PlaintextAlternativeUsingTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string filename, T model)
         {
             var template = "";
 
@@ -387,7 +388,7 @@ namespace FluentEmail.Core
         /// <param name="culture">The culture of the template (Default is the current culture)</param>
         /// <param name="isHtml">True if Body is HTML (default), false for plain text</param>
         /// <returns>Instance of the Email class</returns>
-        public IFluentEmail UsingCultureTemplateFromFile<T>(string filename, T model, CultureInfo culture, bool isHtml = true)
+        public IFluentEmail UsingCultureTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string filename, T model, CultureInfo culture, bool isHtml = true)
         {
             var cultureFile = GetCultureFileName(filename, culture);
             return UsingTemplateFromFile(cultureFile, model, isHtml);
@@ -400,7 +401,7 @@ namespace FluentEmail.Core
         /// /// <param name="model">The razor model</param>
         /// <param name="culture">The culture of the template (Default is the current culture)</param>
         /// <returns>Instance of the Email class</returns>
-        public IFluentEmail PlaintextAlternativeUsingCultureTemplateFromFile<T>(string filename, T model, CultureInfo culture)
+        public IFluentEmail PlaintextAlternativeUsingCultureTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string filename, T model, CultureInfo culture)
         {
             var cultureFile = GetCultureFileName(filename, culture);
             return PlaintextAlternativeUsingTemplateFromFile(cultureFile, model);
@@ -413,7 +414,7 @@ namespace FluentEmail.Core
         /// <param name="model">Model for the template</param>
         /// <param name="isHtml">True if Body is HTML, false for plain text (Optional)</param>
         /// <returns>Instance of the Email class</returns>
-        public IFluentEmail UsingTemplate<T>(string template, T model, bool isHtml = true)
+        public IFluentEmail UsingTemplate<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model, bool isHtml = true)
         {
             var result = Renderer.Parse(template, model, isHtml);
             Data.IsHtml = isHtml;
@@ -428,7 +429,7 @@ namespace FluentEmail.Core
         /// <param name="template">The template</param>
         /// <param name="model">Model for the template</param>
         /// <returns>Instance of the Email class</returns>
-        public IFluentEmail PlaintextAlternativeUsingTemplate<T>(string template, T model)
+        public IFluentEmail PlaintextAlternativeUsingTemplate<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model)
         {
             var result = Renderer.Parse(template, model, false);
             Data.PlaintextAlternativeBody = result;

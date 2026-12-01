@@ -5,7 +5,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using FluentEmail.Core;
 
 namespace FluentEmail.Mailgun.HttpHelpers
@@ -18,9 +19,9 @@ namespace FluentEmail.Mailgun.HttpHelpers
             return new StringContent(string.Join("&", formatted), Encoding.UTF8, "application/x-www-form-urlencoded");
         }
 
-        public static HttpContent GetJsonBody(object value)
+        public static HttpContent GetJsonBody<T>(T value, JsonTypeInfo<T> jsonTypeInfo)
         {
-            return new StringContent(JsonConvert.SerializeObject(value), Encoding.UTF8, "application/json");
+            return new StringContent(JsonSerializer.Serialize(value, jsonTypeInfo), Encoding.UTF8, "application/json");
         }
 
         public static HttpContent GetMultipartFormDataContentBody(IEnumerable<KeyValuePair<string, string>> parameters, IEnumerable<HttpFile> files)
@@ -47,10 +48,10 @@ namespace FluentEmail.Mailgun.HttpHelpers
 
     public static class HttpClientExtensions
     {
-        public static async Task<ApiResponse<T>> Get<T>(this HttpClient client, string url)
+        public static async Task<ApiResponse<T>> Get<T>(this HttpClient client, string url, JsonTypeInfo<T> responseTypeInfo)
         {
             var response = await client.GetAsync(url);
-            var qr = await QuickResponse<T>.FromMessage(response);
+            var qr = await QuickResponse<T>.FromMessage(response, responseTypeInfo);
             return qr.ToApiResponse();
         }
 
@@ -61,24 +62,24 @@ namespace FluentEmail.Mailgun.HttpHelpers
             return qr.ToApiResponse();
         }
 
-        public static async Task<ApiResponse<T>> Post<T>(this HttpClient client, string url, IEnumerable<KeyValuePair<string, string>> parameters)
+        public static async Task<ApiResponse<T>> Post<T>(this HttpClient client, string url, IEnumerable<KeyValuePair<string, string>> parameters, JsonTypeInfo<T> responseTypeInfo)
         {
             var response = await client.PostAsync(url, HttpClientHelpers.GetPostBody(parameters));
-            var qr = await QuickResponse<T>.FromMessage(response);
+            var qr = await QuickResponse<T>.FromMessage(response, responseTypeInfo);
             return qr.ToApiResponse();
         }
 
-        public static async Task<ApiResponse<T>> Post<T>(this HttpClient client, string url, object data)
+        public static async Task<ApiResponse<T>> Post<T, TData>(this HttpClient client, string url, TData data, JsonTypeInfo<TData> dataTypeInfo, JsonTypeInfo<T> responseTypeInfo)
         {
-            var response = await client.PostAsync(url, HttpClientHelpers.GetJsonBody(data));
-            var qr = await QuickResponse<T>.FromMessage(response);
+            var response = await client.PostAsync(url, HttpClientHelpers.GetJsonBody(data, dataTypeInfo));
+            var qr = await QuickResponse<T>.FromMessage(response, responseTypeInfo);
             return qr.ToApiResponse();
         }
 
-        public static async Task<ApiResponse<T>> PostMultipart<T>(this HttpClient client, string url, IEnumerable<KeyValuePair<string, string>> parameters, IEnumerable<HttpFile> files)
+        public static async Task<ApiResponse<T>> PostMultipart<T>(this HttpClient client, string url, IEnumerable<KeyValuePair<string, string>> parameters, IEnumerable<HttpFile> files, JsonTypeInfo<T> responseTypeInfo)
         {
             var response = await client.PostAsync(url, HttpClientHelpers.GetMultipartFormDataContentBody(parameters, files)).ConfigureAwait(false);
-            var qr = await QuickResponse<T>.FromMessage(response);
+            var qr = await QuickResponse<T>.FromMessage(response, responseTypeInfo);
             return qr.ToApiResponse();
         }
 
@@ -129,7 +130,7 @@ namespace FluentEmail.Mailgun.HttpHelpers
         {
             try
             {
-                Errors = JsonConvert.DeserializeObject<List<ApiError>>(ResponseBody) ?? new List<ApiError>();
+                Errors = JsonSerializer.Deserialize(ResponseBody, MailgunJsonContext.Compatible.ListApiError) ?? new List<ApiError>();
 
                 if (!Errors.Any())
                 {
@@ -162,7 +163,7 @@ namespace FluentEmail.Mailgun.HttpHelpers
             };
         }
 
-        public new static async Task<QuickResponse<T>> FromMessage(HttpResponseMessage message)
+        public static async Task<QuickResponse<T>> FromMessage(HttpResponseMessage message, JsonTypeInfo<T> jsonTypeInfo)
         {
             var response = new QuickResponse<T>();
             response.Message = message;
@@ -172,7 +173,7 @@ namespace FluentEmail.Mailgun.HttpHelpers
             {
                 try
                 {
-                    response.Data = JsonConvert.DeserializeObject<T>(response.ResponseBody);
+                    response.Data = JsonSerializer.Deserialize(response.ResponseBody, jsonTypeInfo);
                 }
                 catch (Exception)
                 {

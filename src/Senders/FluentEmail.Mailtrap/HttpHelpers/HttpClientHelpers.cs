@@ -6,15 +6,16 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 namespace FluentEmail.Mailtrap.HttpHelpers
 {
     public class HttpClientHelpers
     {
    
-        public static HttpContent GetJsonBody(object value)
+        public static HttpContent GetJsonBody<T>(T value, JsonTypeInfo<T> jsonTypeInfo)
         {
-            return new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json");
+            return new StringContent(JsonSerializer.Serialize(value, jsonTypeInfo), Encoding.UTF8, "application/json");
         }
 
     }
@@ -22,10 +23,10 @@ namespace FluentEmail.Mailtrap.HttpHelpers
     public static class HttpClientExtensions
     { 
 
-        public static async Task<ApiResponse<T>> Post<T>(this HttpClient client, string url, HttpContent httpContent)
+        public static async Task<ApiResponse<T>> Post<T>(this HttpClient client, string url, HttpContent httpContent, JsonTypeInfo<T> responseTypeInfo)
         {
             var response = await client.PostAsync(url, httpContent);
-            var qr = await QuickResponse<T>.FromMessage(response);
+            var qr = await QuickResponse<T>.FromMessage(response, responseTypeInfo);
             return qr.ToApiResponse();
         }
       
@@ -70,7 +71,7 @@ namespace FluentEmail.Mailtrap.HttpHelpers
         {
             try
             {
-                Errors = JsonSerializer.Deserialize<List<ApiError>>(ResponseBody) ?? new List<ApiError>();
+                Errors = JsonSerializer.Deserialize(ResponseBody, MailtrapJsonContext.Relaxed.ListApiError) ?? new List<ApiError>();
 
                 if (!Errors.Any())
                 {
@@ -103,7 +104,7 @@ namespace FluentEmail.Mailtrap.HttpHelpers
             };
         }
 
-        public new static async Task<QuickResponse<T>> FromMessage(HttpResponseMessage message)
+        public static async Task<QuickResponse<T>> FromMessage(HttpResponseMessage message, JsonTypeInfo<T> jsonTypeInfo)
         {
             var response = new QuickResponse<T>();
             response.Message = message;
@@ -113,7 +114,7 @@ namespace FluentEmail.Mailtrap.HttpHelpers
             {
                 try
                 {
-                    response.Data = JsonSerializer.Deserialize<T>(response.ResponseBody);
+                    response.Data = JsonSerializer.Deserialize(response.ResponseBody, jsonTypeInfo);
                 }
                 catch (Exception)
                 {

@@ -7,6 +7,8 @@
 		<PackageTags>$(PackageTags);razor</PackageTags>
 		<AssetsDirectory>../../../assets</AssetsDirectory>
 		<NoWarn>NU5104</NoWarn>
+		<!-- RazorLight compiles templates at runtime, which Native AOT cannot do. FluentEmail.RazorComponents is the AOT option. -->
+		<IsAotCompatible>false</IsAotCompatible>
 		<PackageId>jcamp.$(AssemblyName)</PackageId>
 		<Product>jcamp.$(AssemblyName)</Product>
 	</PropertyGroup>

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 namespace FluentEmail.Core;
@@ -22,7 +23,7 @@ public static class EmbeddedTemplates
     /// <param name="model">Model for the template</param>
     /// <param name="isHtml">True if Body is HTML (default), false for plain text</param>
     /// <returns></returns>
-    public static IFluentEmail UsingTemplateFromEmbedded<T>(this IFluentEmail email, string path, T model, bool isHtml = true)
+    public static IFluentEmail UsingTemplateFromEmbedded<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IFluentEmail email, string path, T model, bool isHtml = true)
     {
         if (_assembly is null)
         {
@@ -46,7 +47,7 @@ public static class EmbeddedTemplates
     /// <param name="path">Path the the embedded resource eg [YourResourceFolder].[YourFilename.txt]. Will be appended to configured root path</param>
     /// <param name="model">Model for the template</param>
     /// <returns></returns>
-    public static IFluentEmail PlaintextAlternativeUsingTemplateFromEmbedded<T>(this IFluentEmail email, string path, T model)
+    public static IFluentEmail PlaintextAlternativeUsingTemplateFromEmbedded<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IFluentEmail email, string path, T model)
     {
         var root = _rootPath;
         if (!string.IsNullOrEmpty(root)) root += ".";

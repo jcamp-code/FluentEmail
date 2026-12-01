@@ -1,11 +1,11 @@
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace FluentEmail.MailPace;
 
 public class MailPaceAttachment
 {
-    [JsonProperty("name")] public string Name { get; set; }
-    [JsonProperty("content")] public string Content { get; set; }
-    [JsonProperty("content_type")] public string ContentType { get; set; }
-    [JsonProperty("cid", NullValueHandling = NullValueHandling.Ignore)] public string Cid { get; set; }
+    [JsonPropertyName("name")] public string Name { get; set; }
+    [JsonPropertyName("content")] public string Content { get; set; }
+    [JsonPropertyName("content_type")] public string ContentType { get; set; }
+    [JsonPropertyName("cid"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string Cid { get; set; }
 }
