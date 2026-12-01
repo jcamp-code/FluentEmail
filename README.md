@@ -24,6 +24,7 @@ Original blog post here for a detailed guide [A complete guide to send email in 
 ### Renderers
 
 - [FluentEmail.Razor](src/Renderers/FluentEmail.Razor) - Generate emails using Razor templates. Anything you can do in ASP.NET is possible here. Uses the [RazorLight](https://github.com/toddams/RazorLight) project under the hood.
+- [FluentEmail.RazorComponents](src/Renderers/FluentEmail.RazorComponents) - Generate emails from Razor components (`.razor` files) using Microsoft's HtmlRenderer. Components are compiled with your app, with no runtime compilation, and the package is Native AOT compatible. Works alongside any template renderer.
 - [FluentEmail.Liquid](src/Renderers/FluentEmail.Liquid) - Generate emails using [Liquid templates](https://shopify.github.io/liquid/). Uses the [Fluid](https://github.com/sebastienros/fluid) project under the hood.
 - [FluentEmail.Bootstrap](src/Renderers/FluentEmail.Bootstrap) - Processes email templates after rendering through [UnDotNet.BootstrapEmail](https://github.com/UnDotNet/BootstrapEmail) to allow simpler templates to generate perfect emails.
 
@@ -97,6 +98,34 @@ var email = Email
     .Subject("woo nuget")
     .UsingTemplate(template, new { Name = "Luke", Compliment = "Awesome" });
 ```
+
+## Using a Razor component
+
+`FluentEmail.Razor` compiles `.cshtml` template strings at runtime with RazorLight. `FluentEmail.RazorComponents` instead renders
+Razor components (`.razor` files, the same component model as Blazor) that are compiled with your app, using Microsoft's HtmlRenderer.
+It needs .NET 10 and the Razor SDK (`<Project Sdk="Microsoft.NET.Sdk.Razor">`), and is Native AOT and trimming compatible.
+
+```razor
+@* WelcomeEmail.razor *@
+@layout EmailLayout
+<h1>Welcome, @Model.Name</h1>
+
+@code {
+    [Parameter] public WelcomeModel Model { get; set; }
+}
+```
+
+```csharp
+// or add AddRazorComponentsRenderer() in services, so components can @inject services
+var email = await Email
+    .From("bob@hotmail.com")
+    .To("somedude@gmail.com")
+    .Subject("woo nuget")
+    .UsingComponentAsync<WelcomeEmail, WelcomeModel>(new WelcomeModel { Name = "Luke" });
+```
+
+Components sit beside the template renderer rather than replacing it, so `UsingTemplate` keeps using `AddRazorRenderer()` or `AddLiquidRenderer()`.
+See the [package README](src/Renderers/FluentEmail.RazorComponents) for parameters, layouts and plaintext alternatives.
 
 ## Using a Liquid template
 

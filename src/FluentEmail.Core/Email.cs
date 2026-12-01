@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -16,6 +17,11 @@ namespace FluentEmail.Core
         public EmailData Data { get; set; }
         public ITemplateRenderer Renderer { get; set; }
         public ISender Sender { get; set; }
+
+        /// <summary>
+        /// The service provider that created this email, when it was resolved through dependency injection.
+        /// </summary>
+        public IServiceProvider Services { get; set; }
 
         public static ITemplateRenderer DefaultRenderer = new ReplaceRenderer();
         public static ISender DefaultSender = new SaveToDiskSender("/");

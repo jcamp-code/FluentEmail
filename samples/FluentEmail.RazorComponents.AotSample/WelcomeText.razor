@@ -1,0 +1,6 @@
+@preservewhitespace true
+Welcome, @Model.Name
+You have @Model.Messages new messages.
+@code {
+    [Parameter] public WelcomeModel Model { get; set; } = default!;
+}
