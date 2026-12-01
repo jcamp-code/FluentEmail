@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using MailKit;
+using Microsoft.Extensions.Options;
 
 namespace FluentEmail.MailKitSmtp
 {
@@ -19,6 +20,7 @@ namespace FluentEmail.MailKitSmtp
     public class MailKitSender : ISender
     {
         private readonly SmtpClientOptions _smtpClientOptions;
+        private readonly IOptionsMonitor<SmtpClientOptions> _smtpClientOptionsMonitor;
         private readonly IProtocolLogger _protocolLogger;
 
         /// <summary>
@@ -37,6 +39,17 @@ namespace FluentEmail.MailKitSmtp
         }
 
         /// <summary>
+        /// Creates a sender that reads the current SmtpClientOptions on every send, so configuration reloads take effect without a new sender.
+        /// </summary>
+        /// <param name="smtpClientOptions">The monitor providing the SmtpClientOptions to use to create the MailKit client</param>
+        /// <param name="protocolLogger">Optional MailKit protocol logger</param>
+        public MailKitSender(IOptionsMonitor<SmtpClientOptions> smtpClientOptions, IProtocolLogger protocolLogger = null)
+        {
+            _smtpClientOptionsMonitor = smtpClientOptions;
+            _protocolLogger = protocolLogger;
+        }
+
+        /// <summary>
         /// Send the specified email.
         /// </summary>
         /// <returns>A response with any errors and a success boolean.</returns>
@@ -45,6 +58,7 @@ namespace FluentEmail.MailKitSmtp
         public SendResponse Send(IFluentEmail email, CancellationToken? token = null)
         {
             var response = new SendResponse();
+            var options = _smtpClientOptionsMonitor?.CurrentValue ?? _smtpClientOptions;
             var message = CreateMailMessage(email);
 
             if (token?.IsCancellationRequested ?? false)
@@ -55,42 +69,42 @@ namespace FluentEmail.MailKitSmtp
 
             try
             {
-                if (_smtpClientOptions.UsePickupDirectory)
+                if (options.UsePickupDirectory)
                 {
-                    this.SaveToPickupDirectory(message, _smtpClientOptions.MailPickupDirectory).Wait();
+                    this.SaveToPickupDirectory(message, options.MailPickupDirectory).Wait();
                     return response;
                 }
 
                 using (var client = _protocolLogger == null ? new SmtpClient() : new SmtpClient(_protocolLogger))
                 {
-                    client.CheckCertificateRevocation = _smtpClientOptions.CheckCertificateRevocation;
+                    client.CheckCertificateRevocation = options.CheckCertificateRevocation;
 
-                    if (_smtpClientOptions.ServerCertificateValidationCallback != null)
+                    if (options.ServerCertificateValidationCallback != null)
                     {
-                        client.ServerCertificateValidationCallback = _smtpClientOptions.ServerCertificateValidationCallback;
+                        client.ServerCertificateValidationCallback = options.ServerCertificateValidationCallback;
                     }
 
-                    if (_smtpClientOptions.SocketOptions.HasValue)
+                    if (options.SocketOptions.HasValue)
                     {
                         client.Connect(
-                            _smtpClientOptions.Server,
-                            _smtpClientOptions.Port,
-                            _smtpClientOptions.SocketOptions.Value,
+                            options.Server,
+                            options.Port,
+                            options.SocketOptions.Value,
                             token.GetValueOrDefault());
                     }
                     else
                     {
                         client.Connect(
-                            _smtpClientOptions.Server,
-                            _smtpClientOptions.Port,
-                            _smtpClientOptions.UseSsl,
+                            options.Server,
+                            options.Port,
+                            options.UseSsl,
                             token.GetValueOrDefault());
                     }
 
                     // Note: only needed if the SMTP server requires authentication
-                    if (_smtpClientOptions.RequiresAuthentication)
+                    if (options.RequiresAuthentication)
                     {
-                        client.Authenticate(_smtpClientOptions.User, _smtpClientOptions.Password, token.GetValueOrDefault());
+                        client.Authenticate(options.User, options.Password, token.GetValueOrDefault());
                     }
 
                     client.Send(message, token.GetValueOrDefault());
@@ -114,6 +128,7 @@ namespace FluentEmail.MailKitSmtp
         public async Task<SendResponse> SendAsync(IFluentEmail email, CancellationToken? token = null)
         {
             var response = new SendResponse();
+            var options = _smtpClientOptionsMonitor?.CurrentValue ?? _smtpClientOptions;
             var message = CreateMailMessage(email);
 
             if (token?.IsCancellationRequested ?? false)
@@ -124,41 +139,41 @@ namespace FluentEmail.MailKitSmtp
 
             try
             {
-                if (_smtpClientOptions.UsePickupDirectory)
+                if (options.UsePickupDirectory)
                 {
-                    var messageId = await this.SaveToPickupDirectory(message, _smtpClientOptions.MailPickupDirectory);
+                    var messageId = await this.SaveToPickupDirectory(message, options.MailPickupDirectory);
                     response.MessageId = messageId;
                     return response;
                 }
 
                 using (var client = _protocolLogger == null ? new SmtpClient() : new SmtpClient(_protocolLogger))
                 {
-                    if (_smtpClientOptions.ServerCertificateValidationCallback != null)
+                    if (options.ServerCertificateValidationCallback != null)
                     {
-                        client.ServerCertificateValidationCallback = _smtpClientOptions.ServerCertificateValidationCallback;
+                        client.ServerCertificateValidationCallback = options.ServerCertificateValidationCallback;
                     }
 
-                    if (_smtpClientOptions.SocketOptions.HasValue)
+                    if (options.SocketOptions.HasValue)
                     {
                         await client.ConnectAsync(
-                            _smtpClientOptions.Server,
-                            _smtpClientOptions.Port,
-                            _smtpClientOptions.SocketOptions.Value,
+                            options.Server,
+                            options.Port,
+                            options.SocketOptions.Value,
                             token.GetValueOrDefault());
                     }
                     else
                     {
                         await client.ConnectAsync(
-                            _smtpClientOptions.Server,
-                            _smtpClientOptions.Port,
-                            _smtpClientOptions.UseSsl,
+                            options.Server,
+                            options.Port,
+                            options.UseSsl,
                             token.GetValueOrDefault());
                     }
 
                     // Note: only needed if the SMTP server requires authentication
-                    if (_smtpClientOptions.RequiresAuthentication)
+                    if (options.RequiresAuthentication)
                     {
-                        await client.AuthenticateAsync(_smtpClientOptions.User, _smtpClientOptions.Password, token.GetValueOrDefault());
+                        await client.AuthenticateAsync(options.User, options.Password, token.GetValueOrDefault());
                     }
 
                     await client.SendAsync(message, token.GetValueOrDefault());
