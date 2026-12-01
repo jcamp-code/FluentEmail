@@ -14,6 +14,9 @@ namespace Microsoft.Extensions.DependencyInjection
             var builder = new FluentEmailServicesBuilder(services);
             services.TryAdd(ServiceDescriptor.Transient<IFluentEmail>(x => 
                 new Email(x.GetService<ITemplateRenderer>(), x.GetService<ISender>(), defaultFromEmail, defaultFromName)
+                {
+                    Services = x
+                }
             ));
 
             services.TryAddTransient<IFluentEmailFactory, FluentEmailFactory>();

@@ -1,0 +1,7 @@
+@layout EmailLayout
+<h1>Welcome, @Model.Name</h1>
+<p>You have @Model.Messages new messages.</p>
+
+@code {
+    [Parameter] public WelcomeModel Model { get; set; } = default!;
+}
