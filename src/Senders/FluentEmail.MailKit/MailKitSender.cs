@@ -231,6 +231,25 @@ namespace FluentEmail.MailKitSmtp
         /// </summary>
         /// <returns>The mail message.</returns>
         /// <param name="email">Email data.</param>
+        private static void AddAttachment(BodyBuilder builder, Attachment attachment)
+        {
+            var contentType = ContentType.Parse(attachment.ContentType);
+
+            if (attachment.IsInline)
+            {
+                var resource = builder.LinkedResources.Add(attachment.Filename, attachment.Data, contentType);
+                resource.ContentId = string.IsNullOrWhiteSpace(attachment.ContentId) ? $"<{attachment.Filename}>" : attachment.ContentId;
+            }
+            else
+            {
+                var part = builder.Attachments.Add(attachment.Filename, attachment.Data, contentType);
+                if (!string.IsNullOrWhiteSpace(attachment.ContentId))
+                {
+                    part.ContentId = attachment.ContentId;
+                }
+            }
+        }
+
         private MimeMessage CreateMailMessage(IFluentEmail email)
         {
             var data = email.Data;
@@ -263,24 +282,7 @@ namespace FluentEmail.MailKitSmtp
                 builder.HtmlBody = data.Body;
             }
 
-            data.Attachments.ForEach(x =>
-            {
-                var contentType = ContentType.Parse(x.ContentType);
-
-                if (x.IsInline)
-                {
-                    var attachment = builder.LinkedResources.Add(x.Filename, x.Data, contentType);
-                    attachment.ContentId = string.IsNullOrWhiteSpace(x.ContentId) ? $"<{x.Filename}>" : x.ContentId;
-                }
-                else
-                {
-                    var attachment = builder.Attachments.Add(x.Filename, x.Data, contentType);
-                    if (!string.IsNullOrWhiteSpace(x.ContentId))
-                    {
-                        attachment.ContentId = x.ContentId;
-                    }
-                }
-            });
+            data.Attachments.ForEach(x => AddAttachment(builder, x));
 
 
             message.Body = builder.ToMessageBody();

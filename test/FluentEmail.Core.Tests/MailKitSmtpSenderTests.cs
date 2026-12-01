@@ -155,7 +155,7 @@ public class MailKitSmtpSenderTests
 
         email.Sender = GetSender(out var s);
         var response = await email.SendAsync();
-        var eml = File.ReadAllText(Directory.EnumerateFiles(s, "*.eml").Single());
+        var eml = await File.ReadAllTextAsync(Directory.EnumerateFiles(s, "*.eml").Single(), TestContext.Current.CancellationToken);
         DeleteTemp(s);
 
         (response.Successful).Should().BeTrue();
@@ -181,7 +181,7 @@ public class MailKitSmtpSenderTests
 
         email.Sender = GetSender(out var s);
         var response = await email.SendAsync();
-        var eml = File.ReadAllText(Directory.EnumerateFiles(s, "*.eml").Single());
+        var eml = await File.ReadAllTextAsync(Directory.EnumerateFiles(s, "*.eml").Single(), TestContext.Current.CancellationToken);
         DeleteTemp(s);
 
         response.ErrorMessages.Should().BeEmpty();
