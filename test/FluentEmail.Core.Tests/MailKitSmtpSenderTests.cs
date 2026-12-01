@@ -130,6 +130,66 @@ public class MailKitSmtpSenderTests
     }
 
     [Fact]
+    public async Task EmptyContentIdIsIgnored()
+    {
+        var email = Email
+            .From(FromEmail)
+            .To(ToEmail)
+            .Subject(Subject)
+            .Body("<img src=\"cid:logotest.png\">", true)
+            .Attach(new Attachment
+            {
+                IsInline = true,
+                Data = new MemoryStream(new byte[] { 1, 2, 3 }),
+                ContentType = "image/png",
+                Filename = "logotest.png",
+                ContentId = ""
+            })
+            .Attach(new Attachment
+            {
+                Data = new MemoryStream(new byte[] { 4, 5, 6 }),
+                ContentType = "text/plain",
+                Filename = "report.txt",
+                ContentId = ""
+            });
+
+        email.Sender = GetSender(out var s);
+        var response = await email.SendAsync();
+        var eml = await File.ReadAllTextAsync(Directory.EnumerateFiles(s, "*.eml").Single(), TestContext.Current.CancellationToken);
+        DeleteTemp(s);
+
+        (response.Successful).Should().BeTrue();
+        eml.Should().Contain("Content-Id: <logotest.png>");
+        eml.Split("Content-Id:").Length.Should().Be(2, "only the inline image has a Content-Id");
+    }
+
+    [Fact]
+    public async Task InlineImageWithoutContentIdAndSpaceInFilenameCanSend()
+    {
+        var email = Email
+            .From(FromEmail)
+            .To(ToEmail)
+            .Subject(Subject)
+            .Body("<img src=\"cid:my logo.png\">", true)
+            .Attach(new Attachment
+            {
+                IsInline = true,
+                Data = new MemoryStream(new byte[] { 1, 2, 3 }),
+                ContentType = "image/png",
+                Filename = "my logo.png"
+            });
+
+        email.Sender = GetSender(out var s);
+        var response = await email.SendAsync();
+        var eml = await File.ReadAllTextAsync(Directory.EnumerateFiles(s, "*.eml").Single(), TestContext.Current.CancellationToken);
+        DeleteTemp(s);
+
+        response.ErrorMessages.Should().BeEmpty();
+        (response.Successful).Should().BeTrue();
+        eml.Should().Contain("Content-Id: <mylogo.png>", "MimeKit drops the space, as MimeKit 4 did");
+    }
+
+    [Fact]
     public async Task CanSendEmailWithInlineImagesAndAttachmentTogether()
     {
         var attachmentStream = new MemoryStream();
