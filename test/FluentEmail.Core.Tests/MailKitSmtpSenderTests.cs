@@ -318,7 +318,7 @@ public class MailKitSmtpSenderTests
         DeleteTemp(root);
     }
 
-    private class TestOptionsMonitor(SmtpClientOptions currentValue) : IOptionsMonitor<SmtpClientOptions>
+    private sealed class TestOptionsMonitor(SmtpClientOptions currentValue) : IOptionsMonitor<SmtpClientOptions>
     {
         public SmtpClientOptions CurrentValue { get; set; } = currentValue;
 
