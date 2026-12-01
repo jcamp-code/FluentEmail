@@ -284,8 +284,10 @@ public class MailKitSmtpSenderTests
         (options.SocketOptions).Should().Be(SecureSocketOptions.StartTls);
     }
 
-    [Fact]
-    public async Task ConfiguredSenderUsesSmtpClientOptionsRegisteredBeforehand()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ConfiguredSenderUsesRegisteredSmtpClientOptions(bool registerBeforeMailKit)
     {
         var root = Path.Combine(Path.GetTempPath(), Random.Shared.NextInt64().ToString());
         var registered = Path.Combine(root, "registered");
@@ -299,8 +301,11 @@ public class MailKitSmtpSenderTests
             .Build();
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);
-        services.AddScoped(_ => new SmtpClientOptions { UsePickupDirectory = true, MailPickupDirectory = registered });
+        if (registerBeforeMailKit)
+            services.AddScoped(_ => new SmtpClientOptions { UsePickupDirectory = true, MailPickupDirectory = registered });
         services.AddFluentEmail(FromEmail).AddMailKitSender();
+        if (!registerBeforeMailKit)
+            services.AddScoped(_ => new SmtpClientOptions { UsePickupDirectory = true, MailPickupDirectory = registered });
         await using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
 

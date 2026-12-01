@@ -22,9 +22,9 @@ namespace Microsoft.Extensions.DependencyInjection
         }
         public static FluentEmailServicesBuilder AddMailKitSender(this FluentEmailServicesBuilder builder, string configPath = "SmtpClientOptions")
         {
-            var hasRegisteredOptions = builder.Services.Any(d => d.ServiceType == typeof(SmtpClientOptions));
+            var services = builder.Services;
 
-            builder.Services.AddOptions<SmtpClientOptions>()
+            services.AddOptions<SmtpClientOptions>()
                 .BindConfiguration(configPath)
                 .PostConfigure(smtpOptions =>
                 {
@@ -37,19 +37,15 @@ namespace Microsoft.Extensions.DependencyInjection
                     }
                 });
 
-            if (hasRegisteredOptions)
-            {
-                builder.Services.TryAddScoped<ISender>(resolver => new MailKitSender(
-                    resolver.GetRequiredService<SmtpClientOptions>(),
-                    resolver.GetService<IProtocolLogger>()));
-                return builder;
-            }
-
-            builder.Services.TryAddScoped<SmtpClientOptions>(resolver =>
+            var monitorOptions = ServiceDescriptor.Scoped<SmtpClientOptions>(resolver =>
                 resolver.GetRequiredService<IOptionsMonitor<SmtpClientOptions>>().CurrentValue);
-            builder.Services.TryAddScoped<ISender>(resolver => new MailKitSender(
-                resolver.GetRequiredService<IOptionsMonitor<SmtpClientOptions>>(),
-                resolver.GetService<IProtocolLogger>()));
+            services.TryAdd(monitorOptions);
+
+            // An app that registers its own SmtpClientOptions, before or after this call, keeps getting them.
+            services.TryAddScoped<ISender>(resolver =>
+                services.Last(d => d.ServiceType == typeof(SmtpClientOptions)) == monitorOptions
+                    ? new MailKitSender(resolver.GetRequiredService<IOptionsMonitor<SmtpClientOptions>>(), resolver.GetService<IProtocolLogger>())
+                    : new MailKitSender(resolver.GetRequiredService<SmtpClientOptions>(), resolver.GetService<IProtocolLogger>()));
             return builder;
         }
 
