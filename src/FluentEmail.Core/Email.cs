@@ -346,7 +346,7 @@ namespace FluentEmail.Core
         {
             var template = "";
 
-            using (var reader = new StreamReader(File.OpenRead(filename)))
+            using (var reader = new StreamReader(File.OpenRead(ResolveTemplatePath(filename))))
             {
                 template = reader.ReadToEnd();
             }
@@ -368,7 +368,7 @@ namespace FluentEmail.Core
         {
             var template = "";
 
-            using (var reader = new StreamReader(File.OpenRead(filename)))
+            using (var reader = new StreamReader(File.OpenRead(ResolveTemplatePath(filename))))
             {
                 template = reader.ReadToEnd();
             }
@@ -511,16 +511,29 @@ namespace FluentEmail.Core
             return Sender.SendAsync(this, token);
         }
 
-        private static string GetCultureFileName(string fileName, CultureInfo culture)
+        // Falls back to the path as given, so paths relative to the current directory keep working.
+        private string ResolveTemplatePath(string fileName)
+        {
+            if (Renderer is ITemplatePathResolver resolver)
+            {
+                var resolved = resolver.ResolveTemplatePath(fileName);
+                if (File.Exists(resolved))
+                    return resolved;
+            }
+
+            return fileName;
+        }
+
+        private string GetCultureFileName(string fileName, CultureInfo culture)
         {
             var extension = Path.GetExtension(fileName);
             var cultureExtension = string.Format("{0}{1}", culture.Name, extension);
 
-            var cultureFile = Path.ChangeExtension(fileName, cultureExtension);
+            var cultureFile = ResolveTemplatePath(Path.ChangeExtension(fileName, cultureExtension));
             if (File.Exists(cultureFile))
                 return cultureFile;
             else
-                return fileName;
+                return ResolveTemplatePath(fileName);
         }
 
         /// <summary>

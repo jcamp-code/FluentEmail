@@ -9,12 +9,14 @@ using System.Threading.Tasks;
 
 namespace FluentEmail.Razor
 {
-	public class RazorRenderer : ITemplateRenderer
+	public class RazorRenderer : ITemplateRenderer, ITemplatePathResolver
 	{
 		private readonly RazorLightEngine _engine;
+		private readonly string _root;
 
 		public RazorRenderer(string root = null)
 		{
+			_root = root;
 			_engine = new RazorLightEngineBuilder()
 				.UseFileSystemProject(root ?? Directory.GetCurrentDirectory())
 				.UseMemoryCachingProvider()
@@ -46,6 +48,11 @@ namespace FluentEmail.Razor
 		string ITemplateRenderer.Parse<T>(string template, T model, bool isHtml)
 		{
 			return ParseAsync(template, model, isHtml).GetAwaiter().GetResult();
+		}
+
+		public string ResolveTemplatePath(string path)
+		{
+			return _root == null || Path.IsPathRooted(path) ? path : Path.Combine(_root, path);
 		}
 
 		public static string GetHashString(string inputString)
