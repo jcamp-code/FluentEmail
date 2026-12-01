@@ -6,6 +6,8 @@
         <PackageTags>$(PackageTags);postmark</PackageTags>
         <PackageId>jcamp.$(AssemblyName)</PackageId>
         <Product>jcamp.$(AssemblyName)</Product>
+        <!-- The Postmark package isn't strong-named, so a signed assembly referencing it can't load on .NET Framework -->
+        <SignAssembly>false</SignAssembly>
     </PropertyGroup>
 
     <ItemGroup>

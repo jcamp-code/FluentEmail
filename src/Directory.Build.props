@@ -27,6 +27,9 @@
     <CLSCompliant>true</CLSCompliant>
     <ComVisible>false</ComVisible>
 
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../FluentEmail.snk</AssemblyOriginatorKeyFile>
+
     <AssetsDirectory>../../../assets</AssetsDirectory>
 
     <LangVersion>latest</LangVersion>
