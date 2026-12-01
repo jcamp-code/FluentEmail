@@ -28,7 +28,7 @@ namespace Microsoft.Extensions.DependencyInjection
                 .BindConfiguration(configPath)
                 .PostConfigure(smtpOptions =>
                 {
-                    if (smtpOptions.User is not null && smtpOptions.Password is not null)
+                    if (!string.IsNullOrEmpty(smtpOptions.User) && !string.IsNullOrEmpty(smtpOptions.Password))
                     {
                         smtpOptions.RequiresAuthentication = true;
                         smtpOptions.UseSsl = true;
