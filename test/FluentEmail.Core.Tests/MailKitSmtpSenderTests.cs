@@ -344,6 +344,29 @@ public class MailKitSmtpSenderTests
         (options.SocketOptions).Should().Be(SecureSocketOptions.StartTls);
     }
 
+    [Fact]
+    public void ConfiguredOptionsWithoutCredentialsKeepTheirSettings()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string>
+            {
+                ["SmtpClientOptions:Server"] = "relay.test.com",
+                ["SmtpClientOptions:Port"] = "25"
+            })
+            .Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddFluentEmail(FromEmail).AddMailKitSender();
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        var options = scope.ServiceProvider.GetRequiredService<SmtpClientOptions>();
+
+        (options.RequiresAuthentication).Should().BeFalse();
+        (options.UseSsl).Should().BeFalse();
+        (options.SocketOptions).Should().BeNull();
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
