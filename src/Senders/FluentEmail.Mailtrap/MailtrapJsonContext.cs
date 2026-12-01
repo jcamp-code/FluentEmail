@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentEmail.Mailtrap.HttpHelpers;
 
@@ -12,5 +14,9 @@ namespace FluentEmail.Mailtrap
     [JsonSerializable(typeof(List<ApiError>))]
     internal partial class MailtrapJsonContext : JsonSerializerContext
     {
+        internal static MailtrapJsonContext Relaxed { get; } = new MailtrapJsonContext(new JsonSerializerOptions
+        {
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
     }
 }

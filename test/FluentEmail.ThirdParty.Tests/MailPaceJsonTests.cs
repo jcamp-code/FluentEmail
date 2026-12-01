@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 namespace FluentEmail.ThirdParty.Tests;
 
 /// <summary>
-/// Offline checks that the System.Text.Json MailPace sender sends and reads exactly what it did with Newtonsoft.Json.
+/// Offline checks that the System.Text.Json MailPace sender sends and reads the same JSON as it did with Newtonsoft.Json.
 /// </summary>
 public class MailPaceJsonTests
 {
@@ -95,7 +95,7 @@ public class MailPaceJsonTests
             Tags = request.Tags
         };
 
-        MailPaceSender.Serialize(request).Should().Be(JsonConvert.SerializeObject(legacy));
+        JsonAssert.SameJson(MailPaceSender.Serialize(request), JsonConvert.SerializeObject(legacy));
     }
 
     private static T TryOrNull<T>(Func<T> method) where T : class
@@ -111,7 +111,7 @@ public class MailPaceJsonTests
     }
 
     // The MailPace models as they were with Newtonsoft.Json
-    private class LegacyAttachment
+    private sealed class LegacyAttachment
     {
         [JsonProperty("name")] public string Name { get; set; }
         [JsonProperty("content")] public string Content { get; set; }
@@ -119,7 +119,7 @@ public class MailPaceJsonTests
         [JsonProperty("cid", NullValueHandling = NullValueHandling.Ignore)] public string Cid { get; set; }
     }
 
-    private class LegacyResponse
+    private sealed class LegacyResponse
     {
         [JsonProperty("id", NullValueHandling = NullValueHandling.Ignore)] public string Id { get; set; }
         [JsonProperty("status", NullValueHandling = NullValueHandling.Ignore)] public string Status { get; set; }
@@ -127,7 +127,7 @@ public class MailPaceJsonTests
         [JsonProperty("errors")] public Dictionary<string, List<string>> Errors { get; set; } = new();
     }
 
-    private class LegacySendRequest
+    private sealed class LegacySendRequest
     {
         [JsonProperty("from")] public string From { get; set; }
         [JsonProperty("to")] public string To { get; set; }

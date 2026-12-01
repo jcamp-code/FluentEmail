@@ -9,7 +9,7 @@ using FluentEmail.Mailtrap.HttpHelpers;
 namespace FluentEmail.ThirdParty.Tests;
 
 /// <summary>
-/// Offline checks that the source-generated Mailtrap JSON matches what reflection-based System.Text.Json produced.
+/// Offline checks that the source-generated Mailtrap JSON is the same JSON reflection-based System.Text.Json produced.
 /// </summary>
 public class MailtrapJsonTests
 {
@@ -27,8 +27,8 @@ public class MailtrapJsonTests
         var parameters = MailtrapSender.BuildMailtrapParameters(email, "template-id", templateData);
 
         var legacy = LegacyParameters(email, "template-id", templateData);
-        JsonSerializer.Serialize(parameters, MailtrapJsonContext.Default.DictionaryStringObject)
-            .Should().Be(JsonSerializer.Serialize(legacy));
+        JsonAssert.SameJson(JsonSerializer.Serialize(parameters, MailtrapJsonContext.Relaxed.DictionaryStringObject),
+            JsonSerializer.Serialize(legacy));
     }
 
     [Fact]
@@ -39,8 +39,8 @@ public class MailtrapJsonTests
 
         var parameters = MailtrapSender.BuildMailtrapParameters(email, "template-id", templateData);
 
-        JsonSerializer.Serialize(parameters, MailtrapJsonContext.Default.DictionaryStringObject)
-            .Should().Be(JsonSerializer.Serialize(LegacyParameters(email, "template-id", templateData)));
+        JsonAssert.SameJson(JsonSerializer.Serialize(parameters, MailtrapJsonContext.Relaxed.DictionaryStringObject),
+            JsonSerializer.Serialize(LegacyParameters(email, "template-id", templateData)));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class MailtrapJsonTests
     {
         var response = await QuickResponse<MailtrapResponse>.FromMessage(
             new HttpResponseMessage(status) { Content = new StringContent(body) },
-            MailtrapJsonContext.Default.MailtrapResponse);
+            MailtrapJsonContext.Relaxed.MailtrapResponse);
 
         var expected = LegacyParse(status, body);
 

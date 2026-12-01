@@ -72,8 +72,8 @@ namespace FluentEmail.Mailtrap
             {
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                var jsonContent = HttpClientHelpers.GetJsonBody(BuildMailtrapParameters(email, templateName, templateData), MailtrapJsonContext.Default.DictionaryStringObject);
-                var response = await httpClient.Post(_apiHost, jsonContent, MailtrapJsonContext.Default.MailtrapResponse);
+                var jsonContent = HttpClientHelpers.GetJsonBody(BuildMailtrapParameters(email, templateName, templateData), MailtrapJsonContext.Relaxed.DictionaryStringObject);
+                var response = await httpClient.Post(_apiHost, jsonContent, MailtrapJsonContext.Relaxed.MailtrapResponse);
                 var result = new SendResponse { MessageId = response.Data?.Id };
                 if (!response.Success)
                 {

@@ -1,6 +1,6 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using FluentEmail.Shared;
 
 namespace FluentEmail.MailPace;
 
@@ -8,10 +8,10 @@ namespace FluentEmail.MailPace;
 [JsonSerializable(typeof(MailPaceResponse))]
 internal partial class MailPaceJsonContext : JsonSerializerContext
 {
-    // Matches what Newtonsoft.Json sent and accepted before: unescaped text, case-insensitive property names
+    // Reads responses as Newtonsoft.Json did, with case-insensitive property names
     internal static MailPaceJsonContext Compatible { get; } = new(new JsonSerializerOptions
     {
-        Encoder = NewtonsoftCompatibleJsonEncoder.Instance,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         PropertyNameCaseInsensitive = true
     });
 }

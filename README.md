@@ -64,10 +64,12 @@ whose sample works.
 | FluentEmail.Bootstrap | No | NUglify, used by UnDotNet.BootstrapEmail, reads members by reflection (IL2070, IL2075) |
 | FluentEmail.Razor | No | RazorLight compiles templates at runtime; use FluentEmail.RazorComponents instead |
 
-`ReplaceRenderer`, the default renderer, and Mailtrap's `SendWithTemplateAsync` read the public properties of the model's
-compile-time type, so a trimmed app keeps exactly what they read. Pass the model as its own type, for example an anonymous
-type or a class: a model typed as `object` throws an `ArgumentException`, and one typed as a base class or interface
-contributes only that type's properties.
+`ReplaceRenderer`, the default renderer, reads the public properties of the model's compile-time type, so a trimmed app
+keeps exactly what it reads. A model typed as a base class or interface contributes only that type's properties. A model
+typed as `object` falls back to its runtime type, except under native AOT, where it throws an `ArgumentException`; an app
+trimmed without native AOT takes the fallback too, and any properties the trimmer removed leave their placeholders
+unfilled. Mailtrap's `SendWithTemplateAsync` reads template variables the same way, but throws for data typed as `object`
+everywhere. In AOT and trimmed apps, pass models as their own type, for example an anonymous type or a class.
 
 ## Basic Usage
 

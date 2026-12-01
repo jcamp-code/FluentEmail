@@ -21,7 +21,7 @@ of packages that failed.
 ## Template data in AOT apps
 
 - `ReplaceRenderer` and Mailtrap's `SendWithTemplateAsync` read the public properties of the model's compile-time type,
-  so pass an anonymous type or a class. A value typed as `object` throws, and one typed as a base class or interface
-  contributes only that type's properties.
+  so pass an anonymous type or a class, as every scenario here does. Under native AOT a value typed as `object` throws,
+  and one typed as a base class or interface contributes only that type's properties.
 - Mailgun's `SendWithTemplateAsync` serializes template data by reflection unless you pass a `JsonTypeInfo<T>` from your
   own `JsonSerializerContext`, as `Scenarios/Mailgun.cs` does.

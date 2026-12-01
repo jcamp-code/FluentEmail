@@ -71,7 +71,7 @@ namespace FluentEmail.Mailtrap.HttpHelpers
         {
             try
             {
-                Errors = JsonSerializer.Deserialize(ResponseBody, MailtrapJsonContext.Default.ListApiError) ?? new List<ApiError>();
+                Errors = JsonSerializer.Deserialize(ResponseBody, MailtrapJsonContext.Relaxed.ListApiError) ?? new List<ApiError>();
 
                 if (!Errors.Any())
                 {

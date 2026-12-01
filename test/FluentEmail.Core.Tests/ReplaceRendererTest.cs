@@ -45,13 +45,51 @@ public class ReplaceRendererTest
     }
 
     [Fact]
-    public void ModelTypedAsObject_Throws()
+    public void ModelTypedAsObject_FallsBackToRuntimeType()
     {
         ITemplateRenderer templateRenderer = new ReplaceRenderer();
-        object model = new { Name = "james" };
+        object model = new { Name = "james", Count = 2 };
 
-        var act = () => templateRenderer.Parse("##Name##", model);
+        templateRenderer.Parse("##Name## has ##Count##", model).Should().Be("james has 2");
+    }
 
-        act.Should().Throw<ArgumentException>().WithParameterName("model");
+    [Fact]
+    public void ModelTypedAsObjectThroughEmail_FallsBackToRuntimeType()
+    {
+        object model = new Address("james@test.com", "james");
+
+        var email = new Email(new ReplaceRenderer(), new SaveToDiskSender(Path.GetTempPath()))
+            .UsingTemplate("hi ##Name##", model);
+
+        email.Data.Body.Should().Be("hi james");
+    }
+
+    [Fact]
+    public void NullModelTypedAsObject_Throws()
+    {
+        ITemplateRenderer templateRenderer = new ReplaceRenderer();
+
+        var act = () => templateRenderer.Parse<object>("##Name##", null);
+
+        act.Should().Throw<ArgumentNullException>().WithParameterName("model");
+    }
+
+    [Fact]
+    public void ModelTypedAsBaseClass_ReadsOnlyDeclaredProperties()
+    {
+        ITemplateRenderer templateRenderer = new ReplaceRenderer();
+        BaseModel model = new DerivedModel { Name = "james", Extra = "extra" };
+
+        templateRenderer.Parse("##Name## ##Extra##", model).Should().Be("james ##Extra##");
+    }
+
+    private class BaseModel
+    {
+        public string Name { get; set; }
+    }
+
+    private sealed class DerivedModel : BaseModel
+    {
+        public string Extra { get; set; }
     }
 }

@@ -6,7 +6,6 @@
         <PackageTags>$(PackageTags);mailpace</PackageTags>
         <PackageId>jcamp.$(AssemblyName)</PackageId>
         <Product>jcamp.$(AssemblyName)</Product>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <IsAotCompatible Condition="'$(TargetFramework)' == 'net10.0'">true</IsAotCompatible>
     </PropertyGroup>
 
@@ -20,7 +19,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Compile Include="..\..\Shared\NewtonsoftCompatibleJsonEncoder.cs" Link="Shared\NewtonsoftCompatibleJsonEncoder.cs" />
         <InternalsVisibleTo Include="FluentEmail.ThirdParty.Tests" Key="00240000048000009400000006020000002400005253413100040000010001009ddb522cf3f0616651ded79b2795fa83bcadb4c2de19c6baa89bed5f0cfa8754bfcbc1174345085c24875e2a97906725ad8c195f71b201e1cd742840418192bc1e029e43ff4f51f978df1ed30ddfb3f349deade667811d56d0f9c0f04843177030e70256331ba6051488cdde86d8f33d241fc51021727c515ffad945f7d47d98" />
     </ItemGroup>
 

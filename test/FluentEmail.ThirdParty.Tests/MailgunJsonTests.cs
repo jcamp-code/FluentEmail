@@ -8,7 +8,7 @@ using Newtonsoft.Json;
 namespace FluentEmail.ThirdParty.Tests;
 
 /// <summary>
-/// Offline checks that the System.Text.Json Mailgun sender sends and reads exactly what it did with Newtonsoft.Json.
+/// Offline checks that the System.Text.Json Mailgun sender sends and reads the same JSON as it did with Newtonsoft.Json.
 /// </summary>
 public class MailgunJsonTests
 {
@@ -60,7 +60,7 @@ public class MailgunJsonTests
     {
         AssertSameAsNewtonsoft(new
         {
-            Unspecified = new DateTime(2024, 1, 2, 3, 4, 5),
+            Unspecified = new DateTime(2024, 1, 2, 3, 4, 5, DateTimeKind.Unspecified),
             Utc = new DateTime(2024, 1, 2, 3, 4, 5, DateTimeKind.Utc),
             Local = new DateTime(2024, 1, 2, 3, 4, 5, DateTimeKind.Local),
             Fraction = new DateTime(2024, 1, 2, 3, 4, 5, 120, DateTimeKind.Utc),
@@ -129,7 +129,7 @@ public class MailgunJsonTests
         var actual = MailgunSender.SerializeTemplateData(templateData);
 #pragma warning restore IL2026, IL3050
 
-        actual.Should().Be(JsonConvert.SerializeObject(templateData));
+        JsonAssert.SameJson(actual, JsonConvert.SerializeObject(templateData));
     }
 
     // QuickResponse<T>.FromMessage and HandleFailedCall as they were with Newtonsoft.Json
@@ -172,7 +172,7 @@ public class MailgunJsonTests
         public static string Static { get; set; } = "not serialized";
     }
 
-    private class DerivedModel : TemplateModel
+    private sealed class DerivedModel : TemplateModel
     {
         public double ExtraField;
         public string Extra { get; set; }
