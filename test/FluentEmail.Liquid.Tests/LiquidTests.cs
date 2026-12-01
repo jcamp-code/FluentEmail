@@ -55,6 +55,21 @@ namespace FluentEmail.Liquid.Tests
         }
 
         [Fact]
+        public void Null_Model_Renders_Template()
+        {
+            const string template = "sup {{ Name }}dawg";
+
+            var email = Email
+                .From(FromEmail)
+                .To(ToEmail)
+                .Subject(Subject);
+                email.Renderer = SetupRenderer();
+                email.UsingTemplate<ViewModel>(template, null);
+
+            email.Data.Body.Should().Be("sup dawg");
+        }
+
+        [Fact]
         public void Custom_Context_Values()
         {
             var renderer = SetupRenderer(new NullFileProvider(), (context, _) =>
@@ -213,10 +228,10 @@ sup {{ Name }} here is a list {% for i in Numbers %}{{ i }}{% endfor %}";
 
             email.Data.Body.Should().Be("sup LUKE here is a custom tag: Hello from custom tag test");
 
-            static async ValueTask<Completion> TestTag(Expression pathExpression, TextWriter writer, TextEncoder encoder, TemplateContext context)
+            static async ValueTask<Completion> TestTag(Expression pathExpression, IFluidOutput output, TextEncoder encoder, TemplateContext context)
             {
                 var tagParameterValue = await pathExpression.EvaluateAsync(context);
-                await writer.WriteAsync($"Hello from custom tag {tagParameterValue.ToStringValue()}");
+                output.Write($"Hello from custom tag {tagParameterValue.ToStringValue(context)}");
                 return Completion.Normal;
             }
         }
