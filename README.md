@@ -2,7 +2,7 @@
 
 # FluentEmail - All in one email sender for .NET and .NET Core
 
-Now for .NET 8.0, 9.0 and 10.0.
+Now for .NET 10 and .NET Standard 2.0 (the Razor and Bootstrap renderers need .NET 10).
 
 The easiest way to send email from .NET and .NET Core. Use Razor or Liquid for email templates and send using SendGrid, MailGun, MailKit, SMTP and more.
 

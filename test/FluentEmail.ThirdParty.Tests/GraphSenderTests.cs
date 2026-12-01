@@ -114,7 +114,7 @@ public class GraphSenderTests
             .Subject("Test Email")
             .Body("Test email from Graph sender unit test");
 
-        var message = GraphSender.CreateMessage(email);
+        var message = new TestGraphSender().Build(email);
 
         var replyTo = message.ReplyTo.Should().ContainSingle().Subject;
         replyTo.EmailAddress.Address.Should().Be("reply@example.com");
@@ -138,11 +138,35 @@ public class GraphSenderTests
                 IsInline = true
             });
 
-        var message = GraphSender.CreateMessage(email);
+        var message = new TestGraphSender().Build(email);
 
         var attachment = message.Attachments.Should().ContainSingle()
-            .Which.Should().BeOfType<Microsoft.Graph.FileAttachment>().Subject;
+            .Which.Should().BeOfType<Microsoft.Graph.Models.FileAttachment>().Subject;
         attachment.IsInline.Should().BeTrue();
         attachment.ContentId.Should().Be("logo");
+    }
+
+    [Fact]
+    public void CreateMessageSendsOnlyXHeaders()
+    {
+        var email = Email
+            .From("from@example.com")
+            .To("to@example.com")
+            .Subject("Test Email with Headers")
+            .Body("Test email from Graph sender unit test")
+            .Header("X-Campaign", "december")
+            .Header("x-lowercase", "kept")
+            .Header("List-Unsubscribe", "<mailto:unsubscribe@example.com>");
+
+        var message = new TestGraphSender().Build(email);
+
+        message.InternetMessageHeaders.Select(h => h.Name)
+            .Should().BeEquivalentTo("X-Campaign", "x-lowercase");
+    }
+
+    private sealed class TestGraphSender()
+        : GraphSender(new Microsoft.Graph.GraphServiceClient(new Microsoft.Kiota.Abstractions.Authentication.AnonymousAuthenticationProvider()))
+    {
+        public Microsoft.Graph.Models.Message Build(IFluentEmail email) => CreateMessage(email);
     }
 }
