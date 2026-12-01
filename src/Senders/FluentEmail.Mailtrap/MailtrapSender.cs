@@ -84,7 +84,7 @@ namespace FluentEmail.Mailtrap
           
         }
 
-        private static Dictionary<string, object> BuildMailtrapParameters(IFluentEmail email, string templateName, object templateData)
+        internal static Dictionary<string, object> BuildMailtrapParameters(IFluentEmail email, string templateName, object templateData)
         {
             var parameters = new Dictionary<string, object>();
             parameters["from"] = new Dictionary<string, string>{
@@ -104,14 +104,14 @@ namespace FluentEmail.Mailtrap
             });
             if (cc.Any())
             {
-                parameters["cc"] = to;
+                parameters["cc"] = cc;
             }
             var bcc = new List<Dictionary<string, string>>();
             email.Data.BccAddresses.ForEach(x =>
             {
                 bcc.Add(new Dictionary<string, string> { { "email", x.EmailAddress } });
             });
-            if (cc.Any())
+            if (bcc.Any())
             {
                 parameters["bcc"] = bcc;
             }
