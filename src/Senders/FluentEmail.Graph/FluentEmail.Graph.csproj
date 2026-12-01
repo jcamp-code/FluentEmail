@@ -10,8 +10,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Graph" Version="6.2.0" />
-		<PackageReference Include="Microsoft.Graph.Auth" Version="1.0.0-preview.5" />
+		<PackageReference Include="Microsoft.Graph" Version="6.11.1" />
 		<PackageReference Include="Microsoft.Identity.Client" Version="4.87.0" />
 		<PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.22.0" />
@@ -27,7 +26,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Update="Microsoft.SourceLink.GitHub" Version="10.0.301" />
 		<InternalsVisibleTo Include="FluentEmail.ThirdParty.Tests" />
 	</ItemGroup>
 

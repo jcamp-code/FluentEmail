@@ -22,8 +22,5 @@
     <PackageReference Include="Sendgrid" Version="9.29.3" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Update="Microsoft.SourceLink.GitHub" Version="10.0.301" />
-  </ItemGroup>
 
 </Project>

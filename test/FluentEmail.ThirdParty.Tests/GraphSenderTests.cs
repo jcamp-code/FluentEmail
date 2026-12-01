@@ -146,6 +146,24 @@ public class GraphSenderTests
         attachment.ContentId.Should().Be("logo");
     }
 
+    [Fact]
+    public void CreateMessageSendsOnlyXHeaders()
+    {
+        var email = Email
+            .From("from@example.com")
+            .To("to@example.com")
+            .Subject("Test Email with Headers")
+            .Body("Test email from Graph sender unit test")
+            .Header("X-Campaign", "december")
+            .Header("x-lowercase", "kept")
+            .Header("List-Unsubscribe", "<mailto:unsubscribe@example.com>");
+
+        var message = new TestGraphSender().Build(email);
+
+        message.InternetMessageHeaders.Select(h => h.Name)
+            .Should().BeEquivalentTo("X-Campaign", "x-lowercase");
+    }
+
     private sealed class TestGraphSender()
         : GraphSender(new Microsoft.Graph.GraphServiceClient(new Microsoft.Kiota.Abstractions.Authentication.AnonymousAuthenticationProvider()))
     {

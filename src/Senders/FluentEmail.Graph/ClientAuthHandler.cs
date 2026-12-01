@@ -1,11 +1,5 @@
 ﻿using Azure.Core;
-using Microsoft.Graph.Auth;
 using Microsoft.Identity.Client;
-using Microsoft.Kiota.Abstractions;
-using Microsoft.Kiota.Abstractions.Authentication;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 

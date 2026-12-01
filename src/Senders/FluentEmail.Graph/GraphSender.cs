@@ -205,11 +205,13 @@ namespace FluentEmail.Graph
                 _ => (Importance?)Importance.Normal,
             };
 
-            if (email.Data.Headers.Any())
-            {
-                var headers = email.Data.Headers
+            // Graph rejects custom headers whose names don't start with "X-"
+            var headers = email.Data.Headers
+                .Where(header => header.Key.StartsWith("X-", StringComparison.OrdinalIgnoreCase))
                 .Select(header => new InternetMessageHeader { Name = header.Key, Value = header.Value })
                 .ToList();
+            if (headers.Count > 0)
+            {
                 message.InternetMessageHeaders = headers;
             }
 
