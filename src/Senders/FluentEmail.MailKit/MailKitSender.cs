@@ -152,6 +152,7 @@ namespace FluentEmail.MailKitSmtp
 
                 using (var client = _protocolLogger == null ? new SmtpClient() : new SmtpClient(_protocolLogger))
                 {
+                    client.CheckCertificateRevocation = options.CheckCertificateRevocation;
                     if (options.ServerCertificateValidationCallback != null)
                     {
                         client.ServerCertificateValidationCallback = options.ServerCertificateValidationCallback;
