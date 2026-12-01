@@ -13,7 +13,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Fluid.Core" Version="2.30.0" />
+		<PackageReference Include="Fluid.Core" Version="2.41.2" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
 		<PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="8.0.21" />
