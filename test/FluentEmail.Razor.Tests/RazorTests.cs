@@ -168,6 +168,104 @@ sup @Model.Name here is a list @foreach(var i in Model.Numbers) { @i }";
 
 		    email.Data.Body.Should().Be($"<h2>Hello!</h2>{Environment.NewLine}<div>{Environment.NewLine}sup LUKE here is a list 123</div>");
 	    }
+
+        [Fact]
+        public void Should_find_template_file_under_renderer_root()
+        {
+            var root = CreateTemplateRoot();
+            try
+            {
+                File.WriteAllText(Path.Combine(root, "Welcome.cshtml"), "hi @Model.Name from the root");
+                File.WriteAllText(Path.Combine(root, "Welcome.txt"), "plain @Model.Name");
+
+                var email = new Email(FromEmail) { Renderer = new RazorRenderer(root) }
+                    .To(ToEmail)
+                    .UsingTemplateFromFile("Welcome.cshtml", new { Name = "LUKE" })
+                    .PlaintextAlternativeUsingTemplateFromFile("Welcome.txt", new { Name = "LUKE" });
+
+                email.Data.Body.Should().Be("hi LUKE from the root");
+                email.Data.PlaintextAlternativeBody.Should().Be("plain LUKE");
+            }
+            finally
+            {
+                DeleteTemplateRoot(root);
+            }
+        }
+
+        [Fact]
+        public void Should_still_find_template_file_relative_to_current_directory()
+        {
+            var root = CreateTemplateRoot();
+            var cwdFile = Path.Combine(Directory.GetCurrentDirectory(), $"cwd-{Guid.NewGuid():N}.cshtml");
+            try
+            {
+                File.WriteAllText(cwdFile, "hi @Model.Name from the current directory");
+
+                var email = new Email(FromEmail) { Renderer = new RazorRenderer(root) }
+                    .To(ToEmail)
+                    .UsingTemplateFromFile(Path.GetFileName(cwdFile), new { Name = "LUKE" });
+
+                email.Data.Body.Should().Be("hi LUKE from the current directory");
+            }
+            finally
+            {
+                File.Delete(cwdFile);
+                DeleteTemplateRoot(root);
+            }
+        }
+
+        [Fact]
+        public void Should_find_culture_template_file_under_renderer_root()
+        {
+            var root = CreateTemplateRoot();
+            try
+            {
+                File.WriteAllText(Path.Combine(root, "Welcome.cshtml"), "hi @Model.Name");
+                File.WriteAllText(Path.Combine(root, "Welcome.fr-FR.cshtml"), "salut @Model.Name");
+
+                var email = new Email(FromEmail) { Renderer = new RazorRenderer(root) }
+                    .To(ToEmail)
+                    .UsingCultureTemplateFromFile("Welcome.cshtml", new { Name = "LUKE" }, new System.Globalization.CultureInfo("fr-FR"));
+
+                email.Data.Body.Should().Be("salut LUKE");
+            }
+            finally
+            {
+                DeleteTemplateRoot(root);
+            }
+        }
+
+        [Fact]
+        public void Should_find_culture_only_template_file_under_renderer_root()
+        {
+            var root = CreateTemplateRoot();
+            try
+            {
+                File.WriteAllText(Path.Combine(root, "Welcome.fr-FR.cshtml"), "salut @Model.Name");
+
+                var email = new Email(FromEmail) { Renderer = new RazorRenderer(root) }
+                    .To(ToEmail)
+                    .UsingCultureTemplateFromFile("Welcome.cshtml", new { Name = "LUKE" }, new System.Globalization.CultureInfo("fr-FR"));
+
+                email.Data.Body.Should().Be("salut LUKE");
+            }
+            finally
+            {
+                DeleteTemplateRoot(root);
+            }
+        }
+
+        private static string CreateTemplateRoot()
+        {
+            var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "EmailTemplates");
+            Directory.CreateDirectory(root);
+            return root;
+        }
+
+        private static void DeleteTemplateRoot(string root)
+        {
+            Directory.Delete(Path.GetDirectoryName(root), true);
+        }
     }
 
 	public class ViewModelWithViewBag : IViewBagModel
