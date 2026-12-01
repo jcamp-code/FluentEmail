@@ -52,6 +52,31 @@ namespace FluentEmail.Graph
 
         public async Task<SendResponse> SendAsync(IFluentEmail email, CancellationToken? token = null)
         {
+            var message = CreateMessage(email);
+
+            try
+            {
+                await _graphClient.Users[email.Data.FromAddress.EmailAddress]
+                    .SendMail(message, _saveSent)
+                    .Request()
+                    .PostAsync();
+
+                return new SendResponse
+                {
+                    MessageId = message.Id
+                };
+            }
+            catch (Exception ex)
+            {
+                return new SendResponse
+                {
+                    ErrorMessages = new List<string> { ex.Message }
+                };
+            }
+        }
+
+        internal static Message CreateMessage(IFluentEmail email)
+        {
             var message = new Message
             {
                 Subject = email.Data.Subject,
@@ -118,6 +143,22 @@ namespace FluentEmail.Graph
                 message.CcRecipients = ccRecipients;
             }
 
+            if (email.Data.ReplyToAddresses != null && email.Data.ReplyToAddresses.Count > 0)
+            {
+                var replyTo = new List<Recipient>();
+
+                email.Data.ReplyToAddresses.ForEach(r => replyTo.Add(new Recipient
+                {
+                    EmailAddress = new EmailAddress
+                    {
+                        Address = r.EmailAddress.ToString(),
+                        Name = r.Name
+                    }
+                }));
+
+                message.ReplyTo = replyTo;
+            }
+
             if(email.Data.Attachments != null && email.Data.Attachments.Count > 0)
             {
                 message.Attachments = new MessageAttachmentsCollectionPage();
@@ -128,7 +169,9 @@ namespace FluentEmail.Graph
                     {
                         Name = a.Filename,
                         ContentType = a.ContentType,
-                        ContentBytes = GetAttachmentBytes(a.Data)
+                        ContentBytes = GetAttachmentBytes(a.Data),
+                        IsInline = a.IsInline,
+                        ContentId = a.ContentId
                     };
 
                     message.Attachments.Add(attachment);
@@ -151,25 +194,7 @@ namespace FluentEmail.Graph
                     break;
             }
 
-            try
-            {
-                await _graphClient.Users[email.Data.FromAddress.EmailAddress]
-                    .SendMail(message, _saveSent)
-                    .Request()
-                    .PostAsync();
-
-                return new SendResponse
-                {
-                    MessageId = message.Id
-                };
-            }
-            catch (Exception ex)
-            {
-                return new SendResponse
-                {
-                    ErrorMessages = new List<string> { ex.Message }
-                };
-            }
+            return message;
         }
 
         private static byte[] GetAttachmentBytes(Stream stream)
