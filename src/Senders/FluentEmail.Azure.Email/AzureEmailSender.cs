@@ -67,6 +67,62 @@ public class AzureEmailSender : ISender
 
     public async Task<SendResponse> SendAsync(IFluentEmail email, CancellationToken? token = null)
     {
+        var emailMessage = await CreateEmailMessage(email);
+
+        string messageId = null;
+
+        try
+        {
+            EmailSendOperation sendOperation = await _emailClient.SendAsync(WaitUntil.Started, emailMessage, token ?? CancellationToken.None);
+            messageId = sendOperation.Id;
+            if (string.IsNullOrWhiteSpace(messageId))
+            {
+                return new SendResponse
+                {
+                    ErrorMessages = new List<string> { "Failed to send email." }
+                };
+            }
+
+            // We want to verify that the email was sent.
+            // The maximum time we will wait for the message status to be sent/delivered is 2 minutes.
+            using var cancellationToken = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            var sendStatusResult = await sendOperation.WaitForCompletionAsync(cancellationToken.Token);
+
+            if (sendStatusResult.Value.Status == EmailSendStatus.Succeeded)
+            {
+                return new SendResponse
+                {
+                    MessageId = messageId
+                };
+            }
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return new SendResponse
+                {
+                    MessageId = messageId,
+                    ErrorMessages = new List<string> { "Failed to send email, timed out while getting status." }
+                };
+            }
+
+            return new SendResponse
+            {
+                MessageId = messageId,
+                ErrorMessages = new List<string> { "Failed to send email." }
+            };
+        }
+        catch (Exception ex)
+        {
+            return new SendResponse
+            {
+                MessageId = messageId,
+                ErrorMessages = new List<string> { ex.Message }
+            };
+        }
+    }
+
+    internal static async Task<EmailMessage> CreateEmailMessage(IFluentEmail email)
+    {
         var emailContent = new EmailContent(email.Data.Subject);
         
         if (email.Data.IsHtml)
@@ -138,58 +194,12 @@ public class AzureEmailSender : ISender
             _ => 3
         }).ToString());
 
-        string messageId = null;
-
-        try
-        {
-            EmailSendOperation sendOperation = await _emailClient.SendAsync(WaitUntil.Started, emailMessage, token ?? CancellationToken.None);
-            messageId = sendOperation.Id;
-            if (string.IsNullOrWhiteSpace(messageId))
-            {
-                return new SendResponse
-                {
-                    ErrorMessages = new List<string> { "Failed to send email." }
-                };
-            }
-            
-            // We want to verify that the email was sent.
-            // The maximum time we will wait for the message status to be sent/delivered is 2 minutes.
-            using var cancellationToken = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-            var sendStatusResult = await sendOperation.WaitForCompletionAsync(cancellationToken.Token);
-
-            if (sendStatusResult.Value.Status == EmailSendStatus.Succeeded)
-            {
-                return new SendResponse
-                {
-                    MessageId = messageId
-                };
-            }
-
-            if (cancellationToken.IsCancellationRequested)
-            {
-                return new SendResponse
-                {
-                    MessageId = messageId,
-                    ErrorMessages = new List<string> { "Failed to send email, timed out while getting status." }
-                };
-            }
-            
-            return new SendResponse
-            {
-                MessageId = messageId,
-                ErrorMessages = new List<string> { "Failed to send email." }
-            };
-        }
-        catch (Exception ex)
-        {
-            return new SendResponse
-            {
-                MessageId = messageId,
-                ErrorMessages = new List<string> { ex.Message }
-            };
-        }
+        return emailMessage;
     }
 
-    private async Task<EmailAttachment> ConvertAttachment(Attachment attachment) =>
-        new(attachment.Filename, attachment.ContentType, await BinaryData.FromStreamAsync(attachment.Data));
+    private static async Task<EmailAttachment> ConvertAttachment(Attachment attachment) =>
+        new(attachment.Filename, attachment.ContentType, await BinaryData.FromStreamAsync(attachment.Data))
+        {
+            ContentId = attachment.IsInline ? attachment.ContentId : null
+        };
 }

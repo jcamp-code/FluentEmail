@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <PackageReference Include="UnDotNet.BootstrapEmail" Version="1.*" />
+    <PackageReference Include="AngleSharp" Version="1.11.0" />
   </ItemGroup>
 
   <ItemGroup>

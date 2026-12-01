@@ -28,6 +28,7 @@
 
 	<ItemGroup>
 		<PackageReference Update="Microsoft.SourceLink.GitHub" Version="10.0.301" />
+		<InternalsVisibleTo Include="FluentEmail.ThirdParty.Tests" />
 	</ItemGroup>
 
 </Project>

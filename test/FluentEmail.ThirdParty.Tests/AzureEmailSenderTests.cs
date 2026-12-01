@@ -132,4 +132,34 @@ public class AzureEmailSenderTests
 
         (response.Successful).Should().BeTrue();
     }
+
+    [Fact]
+    public async Task CreateEmailMessageSetsContentIdOnInlineAttachmentsOnly()
+    {
+        var email = Email
+            .From("from@example.com")
+            .To("to@example.com")
+            .Subject("Test Email with Inline Attachment")
+            .Body("<img src=\"cid:logo\">", true)
+            .Attach(new Attachment
+            {
+                Data = new MemoryStream(new byte[] { 1, 2, 3 }),
+                Filename = "logo.png",
+                ContentType = "image/png",
+                ContentId = "logo",
+                IsInline = true
+            })
+            .Attach(new Attachment
+            {
+                Data = new MemoryStream(new byte[] { 4, 5, 6 }),
+                Filename = "report.txt",
+                ContentType = "text/plain",
+                ContentId = "report"
+            });
+
+        var message = await AzureEmailSender.CreateEmailMessage(email);
+
+        message.Attachments.Single(a => a.Name == "logo.png").ContentId.Should().Be("logo");
+        message.Attachments.Single(a => a.Name == "report.txt").ContentId.Should().BeNull();
+    }
 }
