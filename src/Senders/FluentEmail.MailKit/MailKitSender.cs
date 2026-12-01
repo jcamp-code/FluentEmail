@@ -226,11 +226,6 @@ namespace FluentEmail.MailKitSmtp
             }
         }
 
-        /// <summary>
-        /// Create a MimMessage so MailKit can send it
-        /// </summary>
-        /// <returns>The mail message.</returns>
-        /// <param name="email">Email data.</param>
         private static void AddAttachment(BodyBuilder builder, Attachment attachment)
         {
             var contentType = ContentType.Parse(attachment.ContentType);
@@ -250,6 +245,11 @@ namespace FluentEmail.MailKitSmtp
             }
         }
 
+        /// <summary>
+        /// Create a MimMessage so MailKit can send it
+        /// </summary>
+        /// <returns>The mail message.</returns>
+        /// <param name="email">Email data.</param>
         private MimeMessage CreateMailMessage(IFluentEmail email)
         {
             var data = email.Data;
