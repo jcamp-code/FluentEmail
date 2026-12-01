@@ -2,6 +2,7 @@ on:
   push:
     branches:
       - main
+      - release/4.x
   workflow_dispatch:
 
 permissions:
@@ -18,3 +19,4 @@ jobs:
       - uses: googleapis/release-please-action@v4
         with:
           token: ${{ secrets.JCAMP_GH_TOKEN }}
+          target-branch: release/4.x
