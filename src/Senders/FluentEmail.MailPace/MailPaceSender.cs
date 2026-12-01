@@ -4,12 +4,12 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentEmail.Core;
 using FluentEmail.Core.Interfaces;
 using FluentEmail.Core.Models;
-using Newtonsoft.Json;
 
 namespace FluentEmail.MailPace;
 
@@ -31,12 +31,12 @@ public class MailPaceSender : ISender, IDisposable
     {
         var sendRequest = BuildSendRequestFor(email);
         
-        var content = new StringContent(JsonConvert.SerializeObject(sendRequest), Encoding.UTF8, "application/json");
+        var content = new StringContent(Serialize(sendRequest), Encoding.UTF8, "application/json");
         
         var response = await _httpClient.PostAsync("https://app.mailpace.com/api/v1/send", content)
             .ConfigureAwait(false);
 
-        var mailPaceResponse = await TryOrNull(async () => JsonConvert.DeserializeObject<MailPaceResponse>(
+        var mailPaceResponse = await TryOrNull(async () => Deserialize(
             await response.Content.ReadAsStringAsync())) ?? new MailPaceResponse();
         
         if (response.IsSuccessStatusCode)
@@ -67,7 +67,13 @@ public class MailPaceSender : ISender, IDisposable
         }
     }
 
-    private static MailPaceSendRequest BuildSendRequestFor(IFluentEmail email)
+    internal static string Serialize(MailPaceSendRequest sendRequest) =>
+        JsonSerializer.Serialize(sendRequest, MailPaceJsonContext.Compatible.MailPaceSendRequest);
+
+    internal static MailPaceResponse Deserialize(string json) =>
+        JsonSerializer.Deserialize(json, MailPaceJsonContext.Compatible.MailPaceResponse);
+
+    internal static MailPaceSendRequest BuildSendRequestFor(IFluentEmail email)
     {
         var sendRequest = new MailPaceSendRequest
         {

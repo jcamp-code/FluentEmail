@@ -8,6 +8,7 @@
     <ProjectReference Include="..\..\src\Senders\FluentEmail.Mailtrap\FluentEmail.Mailtrap.csproj" />
     <ProjectReference Include="..\..\src\Senders\FluentEmail.SendGrid\FluentEmail.SendGrid.csproj" />
     <ProjectReference Include="..\..\src\Senders\FluentEmail.Mailgun\FluentEmail.Mailgun.csproj" />
+    <ProjectReference Include="..\..\src\Senders\FluentEmail.MailPace\FluentEmail.MailPace.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,6 +21,8 @@
     </None>
     <EmbeddedResource Include="test-embedded.txt" />
     <PackageReference Include="dotenv.net" Version="4.0.2" />
+    <!-- Only to check that the System.Text.Json senders still send and read what Newtonsoft.Json did -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <None Update=".en-johnv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

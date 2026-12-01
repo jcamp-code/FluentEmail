@@ -7,6 +7,7 @@
         <Version>$(Version)</Version>
         <PackageId>jcamp.$(AssemblyName)</PackageId>
         <Product>jcamp.$(AssemblyName)</Product>
+        <IsAotCompatible Condition="'$(TargetFramework)' == 'net10.0'">true</IsAotCompatible>
     </PropertyGroup>
 
     <ItemGroup>

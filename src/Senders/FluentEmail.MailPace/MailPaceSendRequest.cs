@@ -1,18 +1,18 @@
 using System.Collections.Generic;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace FluentEmail.MailPace;
 
 public class MailPaceSendRequest
 {
-    [JsonProperty("from")] public string From { get; set; }
-    [JsonProperty("to")] public string To { get; set; }
-    [JsonProperty("cc", NullValueHandling = NullValueHandling.Ignore)] public string Cc { get; set; }
-    [JsonProperty("bcc", NullValueHandling = NullValueHandling.Ignore)] public string Bcc { get; set; }
-    [JsonProperty("subject")] public string Subject { get; set; }
-    [JsonProperty("htmlbody", NullValueHandling = NullValueHandling.Ignore)] public string HtmlBody { get; set; }
-    [JsonProperty("textbody", NullValueHandling = NullValueHandling.Ignore)] public string TextBody { get; set; }
-    [JsonProperty("replyto", NullValueHandling = NullValueHandling.Ignore)] public string ReplyTo { get; set; }
-    [JsonProperty("attachments")] public List<MailPaceAttachment> Attachments { get; set; } = new(0);
-    [JsonProperty("tags")] public List<string> Tags { get; set; } = new(0);
+    [JsonPropertyName("from")] public string From { get; set; }
+    [JsonPropertyName("to")] public string To { get; set; }
+    [JsonPropertyName("cc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string Cc { get; set; }
+    [JsonPropertyName("bcc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string Bcc { get; set; }
+    [JsonPropertyName("subject")] public string Subject { get; set; }
+    [JsonPropertyName("htmlbody"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string HtmlBody { get; set; }
+    [JsonPropertyName("textbody"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string TextBody { get; set; }
+    [JsonPropertyName("replyto"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string ReplyTo { get; set; }
+    [JsonPropertyName("attachments")] public List<MailPaceAttachment> Attachments { get; set; } = new(0);
+    [JsonPropertyName("tags")] public List<string> Tags { get; set; } = new(0);
 }

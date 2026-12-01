@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<IsPackable>false</IsPackable>
+		<PublishAot>true</PublishAot>
+		<InvariantGlobalization>true</InvariantGlobalization>
+	</PropertyGroup>
+
+	<!--
+		The packages this app calls. Publish with one of them, -p:AotPackages=SendGrid, to see the
+		trimming and AOT warnings that package alone brings. Packages that are not AOT compatible are left out of the default list.
+	-->
+	<PropertyGroup>
+		<AotPackages Condition="'$(AotPackages)' == ''">Core;Smtp;MailKit;Graph;AzureEmail;Mailgun;MailPace;Mailtrap</AotPackages>
+		<_AotPackages>;$(AotPackages);</_AotPackages>
+		<DefineConstants>$(DefineConstants)$(_AotPackages.TrimEnd(';').Replace(';', ';AOT_').ToUpperInvariant())</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.10" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\FluentEmail.Core\FluentEmail.Core.csproj" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.Smtp\FluentEmail.Smtp.csproj" Condition="$(_AotPackages.Contains(';Smtp;'))" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.MailKit\FluentEmail.MailKit.csproj" Condition="$(_AotPackages.Contains(';MailKit;'))" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.Graph\FluentEmail.Graph.csproj" Condition="$(_AotPackages.Contains(';Graph;'))" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.Azure.Email\FluentEmail.Azure.Email.csproj" Condition="$(_AotPackages.Contains(';AzureEmail;'))" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.SendGrid\FluentEmail.SendGrid.csproj" Condition="$(_AotPackages.Contains(';SendGrid;'))" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.Postmark\FluentEmail.Postmark.csproj" Condition="$(_AotPackages.Contains(';Postmark;'))" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.Mailgun\FluentEmail.Mailgun.csproj" Condition="$(_AotPackages.Contains(';Mailgun;'))" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.MailPace\FluentEmail.MailPace.csproj" Condition="$(_AotPackages.Contains(';MailPace;'))" />
+		<ProjectReference Include="..\..\src\Senders\FluentEmail.Mailtrap\FluentEmail.Mailtrap.csproj" Condition="$(_AotPackages.Contains(';Mailtrap;'))" />
+		<ProjectReference Include="..\..\src\Renderers\FluentEmail.Liquid\FluentEmail.Liquid.csproj" Condition="$(_AotPackages.Contains(';Liquid;'))" />
+		<ProjectReference Include="..\..\src\Renderers\FluentEmail.Bootstrap\FluentEmail.Bootstrap.csproj" Condition="$(_AotPackages.Contains(';Bootstrap;'))" />
+		<ProjectReference Include="..\..\src\Renderers\FluentEmail.Razor\FluentEmail.Razor.csproj" Condition="$(_AotPackages.Contains(';Razor;'))" />
+	</ItemGroup>
+
+</Project>

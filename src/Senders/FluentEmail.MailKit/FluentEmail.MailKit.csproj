@@ -6,8 +6,10 @@
     <Authors>Luke Lowrey;Ben Cull;Matt Rutledge;Github Contributors</Authors>
     <PackageTags>$(PackageTags);mailkit</PackageTags>
     <RootNamespace>FluentEmail.MailKitSmtp</RootNamespace>
+    <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <PackageId>jcamp.$(AssemblyName)</PackageId>
     <Product>jcamp.$(AssemblyName)</Product>
+    <IsAotCompatible Condition="'$(TargetFramework)' == 'net10.0'">true</IsAotCompatible>
 </PropertyGroup>
 
   <ItemGroup>

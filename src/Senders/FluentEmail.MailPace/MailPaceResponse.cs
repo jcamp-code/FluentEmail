@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace FluentEmail.MailPace;
 
 public class MailPaceResponse
 {
-    [JsonProperty("id", NullValueHandling = NullValueHandling.Ignore)] public string Id { get; set; }
-    [JsonProperty("status", NullValueHandling = NullValueHandling.Ignore)] public string Status { get; set; }
-    [JsonProperty("error")] public string Error { get; set; }
-    [JsonProperty("errors")] public Dictionary<string, List<string>> Errors { get; set; } = new();
+    [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), JsonConverter(typeof(LenientStringConverter))] public string Id { get; set; }
+    [JsonPropertyName("status"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), JsonConverter(typeof(LenientStringConverter))] public string Status { get; set; }
+    [JsonPropertyName("error"), JsonConverter(typeof(LenientStringConverter))] public string Error { get; set; }
+    [JsonPropertyName("errors")] public Dictionary<string, List<string>> Errors { get; set; } = new();
 }

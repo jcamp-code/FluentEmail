@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using UnDotNet.BootstrapEmail;
@@ -51,7 +52,7 @@ public static class FluentEmailBootstrap
     /// <param name="model">Model for the template</param>
     /// <param name="isHtml">True if Body is HTML, false for plain text (Optional)</param>
     /// <returns>Instance of the Email class</returns>
-    public static IFluentEmail UsingBootstrapTemplate<T>(this IFluentEmail email, string template, T model,
+    public static IFluentEmail UsingBootstrapTemplate<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IFluentEmail email, string template, T model,
         bool isHtml = true)
     {
         email.UsingTemplate(template, model, isHtml);
@@ -69,7 +70,7 @@ public static class FluentEmailBootstrap
     /// <param name="assembly">The assembly your resource is in. Defaults to calling assembly.</param>
     /// <param name="isHtml">True if Body is HTML (default), false for plain text</param>
     /// <returns></returns>
-    public static IFluentEmail UsingBootstrapTemplateFromEmbedded<T>(this IFluentEmail email, string path, T model,
+    public static IFluentEmail UsingBootstrapTemplateFromEmbedded<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IFluentEmail email, string path, T model,
         Assembly assembly, bool isHtml = true)
     {
         email.UsingTemplateFromEmbedded(path, model, assembly, isHtml);
@@ -86,7 +87,7 @@ public static class FluentEmailBootstrap
     /// <param name="model">Model for the template</param>
     /// <param name="isHtml">True if Body is HTML (default), false for plain text</param>
     /// <returns></returns>
-    public static IFluentEmail UsingBootstrapTemplateFromEmbedded<T>(this IFluentEmail email, string path, T model,
+    public static IFluentEmail UsingBootstrapTemplateFromEmbedded<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IFluentEmail email, string path, T model,
         bool isHtml = true)
     {
         email.UsingTemplateFromEmbedded(path, model, isHtml);
@@ -103,7 +104,7 @@ public static class FluentEmailBootstrap
     /// <param name="model">Model for the template</param>
     /// <param name="isHtml">True if Body is HTML (default), false for plain text</param>
     /// <returns></returns>
-    public static IFluentEmail UsingBootstrapTemplateFromFile<T>(this IFluentEmail email, string filename, T model,
+    public static IFluentEmail UsingBootstrapTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IFluentEmail email, string filename, T model,
         bool isHtml = true)
     {
         email.UsingTemplateFromFile(filename, model, isHtml);
@@ -121,7 +122,7 @@ public static class FluentEmailBootstrap
     /// <param name="culture">The culture of the template (Default is the current culture)</param>
     /// <param name="isHtml">True if Body is HTML (default), false for plain text</param>
     /// <returns></returns>
-    public static IFluentEmail UsingBootstrapCultureTemplateFromFile<T>(this IFluentEmail email, string filename,
+    public static IFluentEmail UsingBootstrapCultureTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IFluentEmail email, string filename,
         T model, CultureInfo culture, bool isHtml = true)
     {
         email.UsingCultureTemplateFromFile(filename, model, culture, isHtml);

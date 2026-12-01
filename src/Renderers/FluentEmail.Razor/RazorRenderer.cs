@@ -2,6 +2,7 @@
 using RazorLight;
 using RazorLight.Razor;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -39,13 +40,13 @@ namespace FluentEmail.Razor
 				.Build();
 		}
 
-		public Task<string> ParseAsync<T>(string template, T model, bool isHtml = true)
+		public Task<string> ParseAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model, bool isHtml = true)
 		{
 			dynamic viewBag = (model as IViewBagModel)?.ViewBag;
 			return _engine.CompileRenderStringAsync<T>(GetHashString(template), template, model, viewBag);
 		}
 
-		string ITemplateRenderer.Parse<T>(string template, T model, bool isHtml)
+		string ITemplateRenderer.Parse<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model, bool isHtml)
 		{
 			return ParseAsync(template, model, isHtml).GetAwaiter().GetResult();
 		}

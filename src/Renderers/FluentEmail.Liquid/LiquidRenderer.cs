@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 using FluentEmail.Core.Interfaces;
@@ -22,12 +23,12 @@ namespace FluentEmail.Liquid
             _options.Value.ConfigureParser?.Invoke(_parser);
         }
 
-        public string Parse<T>(string template, T model, bool isHtml = true)
+        public string Parse<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model, bool isHtml = true)
         {
             return ParseAsync(template, model, isHtml).GetAwaiter().GetResult();
         }
 
-        public async Task<string> ParseAsync<T>(string template, T model, bool isHtml = true)
+        public async Task<string> ParseAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model, bool isHtml = true)
         {
             var rendererOptions = _options.Value;
 

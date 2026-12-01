@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Threading;
@@ -154,7 +155,7 @@ namespace FluentEmail.Core
 	    /// <param name="model">Model for the template</param>
 	    /// <param name="assembly">The assembly your resource is in. Defaults to calling assembly.</param>
 	    /// <returns></returns>
-	    IFluentEmail UsingTemplateFromEmbedded<T>(string path, T model, Assembly assembly, bool isHtml = true);
+	    IFluentEmail UsingTemplateFromEmbedded<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string path, T model, Assembly assembly, bool isHtml = true);
 
         /// <summary>
         /// Adds the template file to the email
@@ -163,7 +164,7 @@ namespace FluentEmail.Core
         /// <param name="model">Model for the template</param>
 	    /// <param name="isHtml">True if Body is HTML, false for plain text (Optional)</param>
         /// <returns>Instance of the Email class</returns>
-        IFluentEmail UsingTemplateFromFile<T>(string filename, T model, bool isHtml = true);
+        IFluentEmail UsingTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string filename, T model, bool isHtml = true);
 
 	    /// <summary>
 	    /// Adds a culture specific template file to the email
@@ -173,7 +174,7 @@ namespace FluentEmail.Core
 	    /// <param name="culture">The culture of the template (Default is the current culture)</param>
 	    /// <param name="isHtml">True if Body is HTML, false for plain text (Optional)</param>
 	    /// <returns>Instance of the Email class</returns>
-	    IFluentEmail UsingCultureTemplateFromFile<T>(string filename, T model, CultureInfo culture, bool isHtml = true);
+	    IFluentEmail UsingCultureTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string filename, T model, CultureInfo culture, bool isHtml = true);
 
         /// <summary>
         /// Adds razor template to the email
@@ -182,7 +183,7 @@ namespace FluentEmail.Core
         /// <param name="model">Model for the template</param>
 	    /// <param name="isHtml">True if Body is HTML, false for plain text (Optional)</param>
         /// <returns>Instance of the Email class</returns>
-        IFluentEmail UsingTemplate<T>(string template, T model, bool isHtml = true);
+        IFluentEmail UsingTemplate<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model, bool isHtml = true);
 
 	    /// <summary>
 	    /// Adds an Attachment to the Email
@@ -228,7 +229,7 @@ namespace FluentEmail.Core
 	    /// <param name="model">Model for the template</param>
 	    /// <param name="assembly">The assembly your resource is in. Defaults to calling assembly.</param>
 	    /// <returns></returns>
-	    IFluentEmail PlaintextAlternativeUsingTemplateFromEmbedded<T>(string path, T model, Assembly assembly);
+	    IFluentEmail PlaintextAlternativeUsingTemplateFromEmbedded<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string path, T model, Assembly assembly);
 
 	    /// <summary>
 	    /// Adds the template file to the email
@@ -236,7 +237,7 @@ namespace FluentEmail.Core
 	    /// <param name="filename">The path to the file to load</param>
 	    /// <param name="model">Model for the template</param>
 	    /// <returns>Instance of the Email class</returns>
-	    IFluentEmail PlaintextAlternativeUsingTemplateFromFile<T>(string filename, T model);
+	    IFluentEmail PlaintextAlternativeUsingTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string filename, T model);
 
 	    /// <summary>
 	    /// Adds a culture specific template file to the email
@@ -245,7 +246,7 @@ namespace FluentEmail.Core
 	    /// /// <param name="model">The razor model</param>
 	    /// <param name="culture">The culture of the template (Default is the current culture)</param>
 	    /// <returns>Instance of the Email class</returns>
-	    IFluentEmail PlaintextAlternativeUsingCultureTemplateFromFile<T>(string filename, T model, CultureInfo culture);
+	    IFluentEmail PlaintextAlternativeUsingCultureTemplateFromFile<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string filename, T model, CultureInfo culture);
 
 	    /// <summary>
 	    /// Adds razor template to the email
@@ -253,7 +254,7 @@ namespace FluentEmail.Core
 	    /// <param name="template">The razor template</param>
 	    /// <param name="model">Model for the template</param>
 	    /// <returns>Instance of the Email class</returns>
-	    IFluentEmail PlaintextAlternativeUsingTemplate<T>(string template, T model);
+	    IFluentEmail PlaintextAlternativeUsingTemplate<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model);
 
 	    /// <summary>
 	    /// Adds tag to the Email. This is currently only supported by the Mailgun provider. <see href="https://documentation.mailgun.com/en/latest/user_manual.html#tagging"/>
