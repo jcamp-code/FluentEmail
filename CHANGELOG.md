@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.1.0](https://github.com/jcamp-code/FluentEmail/compare/v4.0.0...v4.1.0) (2026-12-01)
+
+
+### ✨ Features
+
+* **mailkit:** Reload SmtpClientOptions from configuration via IOptionsMonitor ([#51](https://github.com/jcamp-code/FluentEmail/issues/51)) ([1bfffe6](https://github.com/jcamp-code/FluentEmail/commit/1bfffe6463a4220f2f5673eaca200061d4fcf5ec))
+
+
+### 🐛 Bug Fixes
+
+* **deps:** Update MailKit and pin AngleSharp to patched versions ([#48](https://github.com/jcamp-code/FluentEmail/issues/48)) ([7a0e8a5](https://github.com/jcamp-code/FluentEmail/commit/7a0e8a54b3f42a3f06a218e5e088dd375a316675))
+* **mailkit:** Apply CheckCertificateRevocation on the async send path ([fd589c9](https://github.com/jcamp-code/FluentEmail/commit/fd589c9827c2c4c71f301a07a850f64c8fd494d1))
+* Map ReplyTo and inline attachment ContentId in Graph and Azure senders ([#50](https://github.com/jcamp-code/FluentEmail/issues/50)) ([36fda41](https://github.com/jcamp-code/FluentEmail/commit/36fda412025c3eeda0f5f43d2b5e76129936261c))
+* **smtp:** Embed inline attachments as linked resources ([#47](https://github.com/jcamp-code/FluentEmail/issues/47)) ([2826d5e](https://github.com/jcamp-code/FluentEmail/commit/2826d5e8f3f2ced64def683edac0eb9494a5c939))
+
 ## [4.0.0](https://github.com/jcamp-code/FluentEmail/compare/v3.8.0...v4.0.0) (2025-10-26)
 
 
