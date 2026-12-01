@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
@@ -17,11 +16,11 @@ public class LiquidParser : FluidParser
         RegisterIdentifierTag("rendersection", OnRegisterSectionTag);
     }
 
-    private async ValueTask<Completion> OnRegisterLayoutTag(Expression expression, TextWriter writer, TextEncoder encoder, TemplateContext context)
+    private async ValueTask<Completion> OnRegisterLayoutTag(Expression expression, IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
         const string viewExtension = ".liquid";
 
-        var relativeLayoutPath = (await expression.EvaluateAsync(context)).ToStringValue();
+        var relativeLayoutPath = (await expression.EvaluateAsync(context)).ToStringValue(context);
 
         if (!relativeLayoutPath.EndsWith(viewExtension, StringComparison.OrdinalIgnoreCase))
         {
@@ -33,7 +32,7 @@ public class LiquidParser : FluidParser
         return Completion.Normal;
     }
 
-    private async ValueTask<Completion> OnRegisterRenderBodyTag(TextWriter writer, TextEncoder encoder, TemplateContext context)
+    private ValueTask<Completion> OnRegisterRenderBodyTag(IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
         static void ThrowParseException()
         {
@@ -42,17 +41,17 @@ public class LiquidParser : FluidParser
 
         if (context.AmbientValues.TryGetValue("Body", out var body))
         {
-            await writer.WriteAsync((string)body);
+            output.Write((string)body);
         }
         else
         {
             ThrowParseException();
         }
 
-        return Completion.Normal;
+        return new ValueTask<Completion>(Completion.Normal);
     }
 
-    private ValueTask<Completion> OnRegisterSectionBlock(string sectionName, IReadOnlyList<Statement> statements, TextWriter writer, TextEncoder encoder, TemplateContext context)
+    private ValueTask<Completion> OnRegisterSectionBlock(string sectionName, IReadOnlyList<Statement> statements, IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
         if (context.AmbientValues.TryGetValue("Sections", out var sections))
         {
@@ -64,7 +63,7 @@ public class LiquidParser : FluidParser
         return new ValueTask<Completion>(Completion.Normal);
     }
 
-    private async ValueTask<Completion> OnRegisterSectionTag(string sectionName, TextWriter writer, TextEncoder encoder, TemplateContext context)
+    private async ValueTask<Completion> OnRegisterSectionTag(string sectionName, IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
         if (context.AmbientValues.TryGetValue("Sections", out var sections))
         {
@@ -74,7 +73,7 @@ public class LiquidParser : FluidParser
             {
                 foreach(var statement in section)
                 {
-                    await statement.WriteToAsync(writer, encoder, context);
+                    await statement.WriteToAsync(output, encoder, context);
                 }
             }
         }

@@ -194,6 +194,17 @@ var email = Email
     .UsingTemplate(template, new ViewModel { Name = "Luke", Compliment = "Awesome" });
 ```
 
+Fluid's `TemplateOptions` can't be changed once built, so build custom options before setting them:
+
+```csharp
+var options = new LiquidRendererOptions
+{
+    TemplateOptions = TemplateOptions.Default.ToBuilder()
+        .WithStrictVariables(true)
+        .Build()
+};
+```
+
 ## Embedded Templates
 
 There is a set of extensions in `EmbeddedTemplates` that allows for use of embedded templates without specifying the assembly and the path every time.

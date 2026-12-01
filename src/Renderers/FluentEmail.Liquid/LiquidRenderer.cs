@@ -15,12 +15,17 @@ namespace FluentEmail.Liquid
     {
         private readonly IOptions<LiquidRendererOptions> _options;
         private readonly LiquidParser _parser;
+        private readonly TemplateOptions _templateOptions;
 
         public LiquidRenderer(IOptions<LiquidRendererOptions> options)
         {
             _options = options;
             _parser = new LiquidParser();
             _options.Value.ConfigureParser?.Invoke(_parser);
+
+            _templateOptions = options.Value.FileProvider is { } fileProvider
+                ? options.Value.TemplateOptions.ToBuilder().WithFileProvider(new FileProviderTemplateFileProvider(fileProvider)).Build()
+                : options.Value.TemplateOptions;
         }
 
         public string Parse<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string template, T model, bool isHtml = true)
@@ -36,19 +41,16 @@ namespace FluentEmail.Liquid
             var fileProvider = rendererOptions.FileProvider;
             var viewTemplate = ParseTemplate(template);
 
-            var context = new TemplateContext(model, rendererOptions.TemplateOptions)
+            var context = model is null
+                ? new TemplateContext(_templateOptions)
+                : new TemplateContext(model, _templateOptions);
+
+            // provide some services to all statements
+            context.AmbientValues["Sections"] = new Dictionary<string, List<Statement>>();
+            if (fileProvider != null)
             {
-                // provide some services to all statements
-                AmbientValues =
-                {
-                    ["FileProvider"] = fileProvider,
-                    ["Sections"] = new Dictionary<string, List<Statement>>()
-                },
-                Options =
-                {
-                    FileProvider = fileProvider
-                }
-            };
+                context.AmbientValues["FileProvider"] = fileProvider;
+            }
 
             rendererOptions.ConfigureTemplateContext?.Invoke(context, model!);
 

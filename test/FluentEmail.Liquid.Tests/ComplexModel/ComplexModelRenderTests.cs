@@ -63,8 +63,7 @@ Children:
             var options = new LiquidRendererOptions
             {
                 FileProvider = fileProvider,
-                ConfigureTemplateContext = configureTemplateContext,
-                TemplateOptions = new TemplateOptions { MemberAccessStrategy = new UnsafeMemberAccessStrategy() }
+                ConfigureTemplateContext = configureTemplateContext
             };
             return new LiquidRenderer(Options.Create(options));
         }

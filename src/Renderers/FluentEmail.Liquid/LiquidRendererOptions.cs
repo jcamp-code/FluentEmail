@@ -29,7 +29,7 @@ namespace FluentEmail.Liquid
         /// <summary>
         /// Set custom Template Options for Fluid 
         /// </summary>
-        public TemplateOptions TemplateOptions { get; set; } = new TemplateOptions();
+        public TemplateOptions TemplateOptions { get; set; } = TemplateOptions.Default;
 
         /// <summary>
         /// Allows configuring parser
