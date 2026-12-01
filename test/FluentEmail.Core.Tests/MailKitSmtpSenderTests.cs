@@ -181,10 +181,12 @@ public class MailKitSmtpSenderTests
 
         email.Sender = GetSender(out var s);
         var response = await email.SendAsync();
+        var eml = File.ReadAllText(Directory.EnumerateFiles(s, "*.eml").Single());
         DeleteTemp(s);
 
         response.ErrorMessages.Should().BeEmpty();
         (response.Successful).Should().BeTrue();
+        eml.Should().Contain("Content-Id: <mylogo.png>", "MimeKit drops the space, as MimeKit 4 did");
     }
 
     [Fact]
