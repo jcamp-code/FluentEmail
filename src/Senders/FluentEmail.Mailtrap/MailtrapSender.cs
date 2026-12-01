@@ -92,27 +92,15 @@ namespace FluentEmail.Mailtrap
                 {"email", email.Data.FromAddress.EmailAddress},
                 {"name", email.Data.FromAddress.Name}
             };
-            var to= new List<Dictionary<string, string>>();
-            email.Data.ToAddresses.ForEach(x =>
-            {
-                to.Add(new Dictionary<string, string> { { "email", x.EmailAddress } });
-            });
+            var to = email.Data.ToAddresses.Select(x => new Dictionary<string, string> { { "email", x.EmailAddress } }).ToList();
             parameters["to"] = to;
-            var cc = new List<Dictionary<string, string>>();
-            email.Data.CcAddresses.ForEach(x =>
-            {
-                cc.Add(new Dictionary<string, string> { { "email", x.EmailAddress } });
-            });
+            var cc = email.Data.CcAddresses.Select(x => new Dictionary<string, string> { { "email", x.EmailAddress } }).ToList();
             if (cc.Any())
             {
-                parameters["cc"] = to;
+                parameters["cc"] = cc;
             }
-            var bcc = new List<Dictionary<string, string>>();
-            email.Data.BccAddresses.ForEach(x =>
-            {
-                bcc.Add(new Dictionary<string, string> { { "email", x.EmailAddress } });
-            });
-            if (cc.Any())
+            var bcc = email.Data.BccAddresses.Select(x => new Dictionary<string, string> { { "email", x.EmailAddress } }).ToList();
+            if (bcc.Any())
             {
                 parameters["bcc"] = bcc;
             }
