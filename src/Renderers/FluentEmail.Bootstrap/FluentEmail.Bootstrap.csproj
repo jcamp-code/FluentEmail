@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-	<TargetFrameworks>net10.0</TargetFrameworks>
     <Description>Process the FluentEmail templates through UnDotNet.BootstrapEmail. Allows for simpler templates.</Description>
     <AssemblyTitle>Fluent Email - Bootstrap</AssemblyTitle>
     <Authors>John Campion</Authors>
@@ -21,8 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="UnDotNet.BootstrapEmail" Version="1.*" />
-    <PackageReference Include="AngleSharp" Version="1.11.0" />
+    <PackageReference Include="UnDotNet.BootstrapEmail" Version="1.2.0" />
   </ItemGroup>
 
 
