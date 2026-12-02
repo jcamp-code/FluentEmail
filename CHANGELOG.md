@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.1.1](https://github.com/jcamp-code/FluentEmail/compare/v4.1.0...v4.1.1) (2026-12-01)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** Update Fluid.Core to 2.41.2 (GHSA-jfv5-rwvg-3h3v) ([#60](https://github.com/jcamp-code/FluentEmail/issues/60)) ([d469722](https://github.com/jcamp-code/FluentEmail/commit/d46972281f47430038382260816f333a5113500a))
+* **mailtrap:** Send cc and bcc recipients correctly ([#63](https://github.com/jcamp-code/FluentEmail/issues/63)) ([4e73d4e](https://github.com/jcamp-code/FluentEmail/commit/4e73d4e2bc004316d7d555aaf450a6460b488f87))
+
 ## [4.1.0](https://github.com/jcamp-code/FluentEmail/compare/v4.0.0...v4.1.0) (2026-12-01)
 
 
