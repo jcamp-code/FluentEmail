@@ -119,12 +119,12 @@ public class MjmlTests
         email.Data.Body.Should().EndWith("<!-- post processed -->");
     }
 
-    private class MarkerPostProcessor : IPostProcessor
+    private sealed class MarkerPostProcessor : IPostProcessor
     {
         public ValueTask<string> PostProcessAsync(string html, MjmlOptions options, CancellationToken ct) => new(html + "<!-- post processed -->");
     }
 
-    private class ViewModel
+    private sealed class ViewModel
     {
         public string Name { get; set; }
         public string[] Numbers { get; set; }
