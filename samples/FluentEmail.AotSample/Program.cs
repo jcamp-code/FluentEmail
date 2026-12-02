@@ -75,6 +75,9 @@ await Run("Liquid", Scenarios.Liquid);
 #if AOT_BOOTSTRAP
 await Run("Bootstrap", Scenarios.Bootstrap);
 #endif
+#if AOT_MJML
+await Run("Mjml", Scenarios.Mjml);
+#endif
 #if AOT_RAZOR
 await Run("Razor", Scenarios.Razor);
 #endif
