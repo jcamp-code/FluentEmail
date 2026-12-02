@@ -12,7 +12,7 @@ dotnet publish samples/FluentEmail.AotSample -c Release -r osx-arm64 -p:TrimmerS
 
 The default publish includes every package that is AOT compatible. To see what one package brings on its own, name it,
 for example `-p:AotPackages=SendGrid`. The names are `Core`, `Smtp`, `MailKit`, `Graph`, `AzureEmail`, `SendGrid`,
-`Postmark`, `Mailgun`, `MailPace`, `Mailtrap`, `Liquid`, `Bootstrap` and `Razor`; separate several with `%3B`.
+`Postmark`, `Mailgun`, `MailPace`, `Mailtrap`, `Liquid`, `Bootstrap`, `Mjml` and `Razor`; separate several with `%3B`.
 FluentEmail.RazorComponents has its own sample, [FluentEmail.RazorComponents.AotSample](../FluentEmail.RazorComponents.AotSample).
 
 Run the published app with an output folder as its argument; it prints one line per package and exits with the number

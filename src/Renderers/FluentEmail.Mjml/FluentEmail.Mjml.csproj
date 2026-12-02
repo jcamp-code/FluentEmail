@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0</TargetFrameworks>
+		<Description>Process the FluentEmail templates through Mjml.Net, so templates written in MJML render to responsive HTML emails.</Description>
+		<AssemblyTitle>Fluent Email - MJML</AssemblyTitle>
+		<PackageTags>$(PackageTags);mjml</PackageTags>
+		<AssetsDirectory>../../../assets</AssetsDirectory>
+		<Nullable>enable</Nullable>
+		<PackageId>jcamp.$(AssemblyName)</PackageId>
+		<Product>jcamp.$(AssemblyName)</Product>
+		<IsAotCompatible>true</IsAotCompatible>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\FluentEmail.Core\FluentEmail.Core.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="jcamp.MjmlNet" Version="5.0.0" />
+	</ItemGroup>
+
+</Project>

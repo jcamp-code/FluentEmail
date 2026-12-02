@@ -2,7 +2,7 @@
 
 # FluentEmail - All in one email sender for .NET and .NET Core
 
-Now for .NET 10 and .NET Standard 2.0 (the Razor and RazorComponents renderers need .NET 10).
+Now for .NET 10 and .NET Standard 2.0 (the Razor, RazorComponents and Mjml renderers need .NET 10).
 
 The easiest way to send email from .NET and .NET Core. Use Razor or Liquid for email templates and send using SendGrid, MailGun, MailKit, SMTP and more.
 
@@ -27,6 +27,7 @@ Original blog post here for a detailed guide [A complete guide to send email in 
 - [FluentEmail.RazorComponents](src/Renderers/FluentEmail.RazorComponents) - Generate emails from Razor components (`.razor` files) using Microsoft's HtmlRenderer. Components are compiled with your app, with no runtime compilation, and the package is Native AOT compatible. Works alongside any template renderer.
 - [FluentEmail.Liquid](src/Renderers/FluentEmail.Liquid) - Generate emails using [Liquid templates](https://shopify.github.io/liquid/). Uses the [Fluid](https://github.com/sebastienros/fluid) project under the hood.
 - [FluentEmail.Bootstrap](src/Renderers/FluentEmail.Bootstrap) - Processes email templates after rendering through [UnDotNet.BootstrapEmail](https://github.com/UnDotNet/BootstrapEmail) to allow simpler templates to generate perfect emails.
+- [FluentEmail.Mjml](src/Renderers/FluentEmail.Mjml) - Compiles email templates written in [MJML](https://mjml.io/) to responsive HTML after rendering, through [Mjml.Net](https://github.com/jcamp-code/mjml-net). Native AOT compatible.
 
 ### Mail Provider Integrations
 
@@ -57,6 +58,7 @@ whose sample works.
 | FluentEmail.Mailgun | Yes | Pass template data with a `JsonTypeInfo<T>`; the `object` overload serializes by reflection |
 | FluentEmail.MailPace | Yes | |
 | FluentEmail.Mailtrap | Yes | |
+| FluentEmail.Mjml | Yes | |
 | FluentEmail.RazorComponents | Yes | Microsoft.AspNetCore.Components itself reports IL2104 (four IL2072, in `ComponentProperties.SetProperties`, `ComponentFactory.PerformPropertyInjection` and `CascadingParameterState.FindCascadingParameters`), as in every HtmlRenderer and Blazor app; [its native AOT sample](samples/FluentEmail.RazorComponents.AotSample) renders correctly |
 | FluentEmail.SendGrid | No | The SendGrid SDK serializes with Newtonsoft.Json (IL2026, IL2070, IL2075, IL2080, IL3050) |
 | FluentEmail.Postmark | No | The Postmark SDK serializes with reflection-based System.Text.Json (IL2026, IL3050), and fails at runtime in an AOT app |

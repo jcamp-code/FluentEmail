@@ -15,7 +15,7 @@
 		trimming and AOT warnings that package alone brings. Packages that are not AOT compatible are left out of the default list.
 	-->
 	<PropertyGroup>
-		<AotPackages Condition="'$(AotPackages)' == ''">Core;Smtp;MailKit;Graph;AzureEmail;Mailgun;MailPace;Mailtrap</AotPackages>
+		<AotPackages Condition="'$(AotPackages)' == ''">Core;Smtp;MailKit;Graph;AzureEmail;Mailgun;MailPace;Mailtrap;Mjml</AotPackages>
 		<_AotPackages>;$(AotPackages);</_AotPackages>
 		<DefineConstants>$(DefineConstants)$(_AotPackages.TrimEnd(';').Replace(';', ';AOT_').ToUpperInvariant())</DefineConstants>
 	</PropertyGroup>
@@ -38,6 +38,7 @@
 		<ProjectReference Include="..\..\src\Senders\FluentEmail.Mailtrap\FluentEmail.Mailtrap.csproj" Condition="$(_AotPackages.Contains(';Mailtrap;'))" />
 		<ProjectReference Include="..\..\src\Renderers\FluentEmail.Liquid\FluentEmail.Liquid.csproj" Condition="$(_AotPackages.Contains(';Liquid;'))" />
 		<ProjectReference Include="..\..\src\Renderers\FluentEmail.Bootstrap\FluentEmail.Bootstrap.csproj" Condition="$(_AotPackages.Contains(';Bootstrap;'))" />
+		<ProjectReference Include="..\..\src\Renderers\FluentEmail.Mjml\FluentEmail.Mjml.csproj" Condition="$(_AotPackages.Contains(';Mjml;'))" />
 		<ProjectReference Include="..\..\src\Renderers\FluentEmail.Razor\FluentEmail.Razor.csproj" Condition="$(_AotPackages.Contains(';Razor;'))" />
 	</ItemGroup>
 
