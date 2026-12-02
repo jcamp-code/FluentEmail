@@ -1,5 +1,36 @@
 # Changelog
 
+## [5.0.0](https://github.com/jcamp-code/FluentEmail/compare/v4.1.0...v5.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **liquid:** FluentEmail.Liquid now uses Fluid 3. TemplateOptions can no longer be changed once built, so LiquidRendererOptions.TemplateOptions defaults to TemplateOptions.Default and custom options must be built with TemplateOptions.Default.ToBuilder()...Build(). TemplateContext.Options is read-only, and custom tags registered through ConfigureParser write to IFluidOutput instead of TextWriter.
+* native AOT support across FluentEmail packages ([#59](https://github.com/jcamp-code/FluentEmail/issues/59))
+* **mailkit:** only apply authentication defaults when credentials are configured ([#57](https://github.com/jcamp-code/FluentEmail/issues/57))
+* **mailkit:** move to MailKit 5 ([#55](https://github.com/jcamp-code/FluentEmail/issues/55))
+* strong-name the FluentEmail assemblies ([#53](https://github.com/jcamp-code/FluentEmail/issues/53))
+* target netstandard2.0 and net10.0, move Graph sender to Microsoft Graph v6 ([#46](https://github.com/jcamp-code/FluentEmail/issues/46))
+
+### ✨ Features
+
+* **bootstrap:** UnDotNet.BootstrapEmail 1.2.0 and netstandard2.0 support ([#65](https://github.com/jcamp-code/FluentEmail/issues/65)) ([7066597](https://github.com/jcamp-code/FluentEmail/commit/7066597e0bedd53db2e5a5c2f16df2b2656e94a7))
+* **liquid:** Move to Fluid 3.0.1 ([#61](https://github.com/jcamp-code/FluentEmail/issues/61)) ([e3062b4](https://github.com/jcamp-code/FluentEmail/commit/e3062b4505d009fff54591fa2717a660b469fc6c))
+* **mailkit:** Move to MailKit 5 ([#55](https://github.com/jcamp-code/FluentEmail/issues/55)) ([50147ae](https://github.com/jcamp-code/FluentEmail/commit/50147aed14c541edb56569fd5de7117b951b417b))
+* **mjml:** Add FluentEmail.Mjml, compiling MJML templates through jcamp.MjmlNet ([#66](https://github.com/jcamp-code/FluentEmail/issues/66)) ([1a6c313](https://github.com/jcamp-code/FluentEmail/commit/1a6c3134bb00f779937d21b7e2a0d4719163dd10))
+* Native AOT support across FluentEmail packages ([#59](https://github.com/jcamp-code/FluentEmail/issues/59)) ([1ddd1a1](https://github.com/jcamp-code/FluentEmail/commit/1ddd1a120bc5266e5f6ac259ffb18a6adf71f1fe))
+* **razorcomponents:** Render emails from Razor components with HtmlRenderer ([#56](https://github.com/jcamp-code/FluentEmail/issues/56)) ([3103a47](https://github.com/jcamp-code/FluentEmail/commit/3103a478957a18315940c5ec8925a99a30007978))
+* **razor:** Use jcamp.RazorLight 4.0.0 ([#54](https://github.com/jcamp-code/FluentEmail/issues/54)) ([bcfa8af](https://github.com/jcamp-code/FluentEmail/commit/bcfa8af18e25259ecbf8e334ee0dd0897e2ec486))
+* Strong-name the FluentEmail assemblies ([#53](https://github.com/jcamp-code/FluentEmail/issues/53)) ([abefb0b](https://github.com/jcamp-code/FluentEmail/commit/abefb0b2f8c74c52bbf4e47907c0db211f38ffd8))
+* Target netstandard2.0 and net10.0, move Graph sender to Microsoft Graph v6 ([#46](https://github.com/jcamp-code/FluentEmail/issues/46)) ([6ada906](https://github.com/jcamp-code/FluentEmail/commit/6ada906a143f02bd126f349e6f6fc765c904703b))
+
+
+### 🐛 Bug Fixes
+
+* **mailkit:** Only apply authentication defaults when credentials are configured ([#57](https://github.com/jcamp-code/FluentEmail/issues/57)) ([b38ca23](https://github.com/jcamp-code/FluentEmail/commit/b38ca231e054f1fbcb58d124fca00639a33642f7))
+* **mailtrap:** Send cc and bcc recipients correctly ([#62](https://github.com/jcamp-code/FluentEmail/issues/62)) ([891ec6c](https://github.com/jcamp-code/FluentEmail/commit/891ec6cc8cfdf0473ddb01566a23d529b8ac7732))
+* **razor:** Find template files under the Razor renderer's root ([#58](https://github.com/jcamp-code/FluentEmail/issues/58)) ([d8f5707](https://github.com/jcamp-code/FluentEmail/commit/d8f57079d01007fc656e0420964a71743912f212))
+
 ## [4.1.0](https://github.com/jcamp-code/FluentEmail/compare/v4.0.0...v4.1.0) (2026-12-01)
 
 
